@@ -1,0 +1,203 @@
+/* src/css/elements/containers.css */
+.ui-action-row--grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--ui-space-sm);
+}
+
+.ui-action-row--cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-sm);
+    flex-shrink: 0;
+}
+
+.ui-action-row--center {
+    justify-content: center;
+}
+
+.ui-action-row--end {
+    justify-content: flex-end;
+}
+
+.ui-action-row--between {
+    justify-content: space-between;
+}
+
+.ui-toolbar-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--ui-space-xs);
+    width: 100%;
+    min-width: 0;
+}
+
+.ui-toolbar-row>.ui-button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.ui-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-sm);
+    min-height: var(--ui-control-height-sm);
+}
+
+.ui-panel {
+    background: var(--ui-surface-subtle);
+    border: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-sm);
+    contain: layout style;
+}
+
+.ui-panel-header {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    background: var(--ui-surface-frame);
+    border-bottom: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+}
+
+.ui-panel-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-sm);
+    background: transparent;
+    border: none;
+    padding: var(--ui-space-sm) var(--ui-space-md);
+    cursor: pointer;
+    text-align: left;
+    color: var(--ui-text-primary);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-md);
+    font-weight: var(--ui-font-weight-bold);
+    transition: background-color var(--ui-transition-fast);
+}
+
+.ui-panel-toggle:hover {
+    background: var(--ui-surface-input);
+}
+
+.ui-panel-toggle .ui-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-panel-actions {
+    flex: 0 0 auto;
+    padding: var(--ui-space-xs) var(--ui-space-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+}
+
+.ui-panel-content {
+    padding: var(--ui-space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+    border-top: 1px solid var(--ui-border-default);
+    touch-action: pan-y;
+}
+
+.ui-panel--empty {
+    background: transparent;
+    border: 1px dashed var(--ui-border-subtle);
+    opacity: 0.65;
+}
+
+.ui-panel--empty:hover {
+    opacity: 1;
+    border-style: solid;
+}
+
+/* ==========================================================================
+   PAGE LAYOUT PRIMITIVES (.ui-page, .ui-container, .ui-grid, .ui-split)
+   ========================================================================== */
+.ui-page {
+    padding: var(--ui-space-xl);
+    padding-bottom: calc(var(--ui-navigation-offset) + var(--ui-space-2xl) + var(--ui-safe-bottom));
+}
+
+.ui-container {
+    width: 100%;
+    max-width: var(--ui-container-lg);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-lg);
+}
+
+.ui-container--md {
+    max-width: var(--ui-container-md);
+}
+
+.ui-container--sm {
+    max-width: var(--ui-container-sm);
+}
+
+.ui-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-md);
+    padding-bottom: var(--ui-space-md);
+    border-bottom: 1px solid var(--ui-border-subtle);
+}
+
+.ui-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-md);
+}
+
+.ui-stack--sm {
+    gap: var(--ui-space-sm);
+}
+
+.ui-stack--lg {
+    gap: var(--ui-space-lg);
+}
+
+.ui-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-grid-min, 340px)), 1fr));
+    gap: var(--ui-space-lg);
+    align-items: start;
+}
+
+/* Golden Ratio Split (61.8% Major / 38.2% Minor) */
+.ui-split {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ui-split-major)) minmax(0, var(--ui-split-minor));
+    gap: var(--ui-space-lg);
+    align-items: start;
+}
+
+.ui-split--reverse {
+    grid-template-columns: minmax(0, var(--ui-split-minor)) minmax(0, var(--ui-split-major));
+}
+
+@media (max-width: 860px) {
+    .ui-page {
+        padding: var(--ui-space-md);
+        padding-bottom: calc(var(--ui-navigation-offset) + var(--ui-space-2xl) + var(--ui-safe-bottom));
+    }
+
+    .ui-split,
+    .ui-split--reverse {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

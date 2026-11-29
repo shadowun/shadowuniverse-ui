@@ -1,126 +1,326 @@
+/* src/css/variables.css */
 :root {
-    /* Absolute Colors */
-    --su-color-black: #000000;
-    --su-color-white: #ffffff;
-    --su-color-transparent: transparent;
+    color-scheme: dark;
 
-    /* Surface & Panel Colors */
-    --su-bg-main: #000000;
-    --su-bg-panel: #111111;
-    --su-bg-footer: #0a0a0a;
-    --su-border-dark: #222222;
-    --su-border-hover: #444444;
+    /* ======================================================================
+       1. CHROMATIC PALETTE (Perceptually Balanced Dark Default — WCAG AA+)
+       ====================================================================== */
+    --ui-palette-amber: #ffb02e;
+    --ui-palette-cyan: #1de9c6;
+    --ui-palette-magenta: #ff4da6;
+    --ui-palette-blue: #38b6ff;
+    --ui-palette-purple: #b77aff;
+    --ui-palette-green: #32e07c;
+    --ui-palette-red: #ff6166;
+    --ui-palette-indigo: #9499ff;
 
-    --su-text-white: #ffffff;
-    --su-text-black: #000000;
-    --su-text-light: #f8f8f8;
-    --su-text-muted: #ccc;
-    --su-text-subtle: rgba(255, 255, 255, 0.4);
-    --su-text-error: #ff6b6b;
-    --su-text-success: #51cf66;
+    /* ======================================================================
+       2. CONTEXT COLORS
+       ====================================================================== */
+    --ui-color-primary: var(--ui-palette-indigo);
+    --ui-color-accent: var(--ui-palette-amber);
+    --ui-color-positive: var(--ui-palette-green);
+    --ui-color-warning: var(--ui-palette-amber);
+    --ui-color-danger: var(--ui-palette-red);
+    --ui-color-info: var(--ui-palette-blue);
 
-    /* Ecosystem Brand Accents */
-    --su-brand-shadow: #53ad55;
-    --su-brand-wtf: #8f8fff;
-    --su-brand-la: #4f7cff;
+    /* Ecosystem Brand Constants (Used only by ecosystem shell chrome) */
+    --brand-shadow: #53ad55;
+    --brand-wtf: #8f8fff;
+    --brand-la: #4f7cff;
+    --brand-vimeo: #17d5ff;
+    --brand-discord: #5865f2;
+    --brand-youtube: #ff0000;
+    --brand-instagram-gradient: linear-gradient(45deg,
+            #f09433 0%,
+            #e6683c 25%,
+            #dc2743 50%,
+            #cc2366 75%,
+            #bc1888 100%);
 
-    /* Social Channels & Highlights */
-    --su-brand-vimeo: #17D5FF;
-    --su-brand-discord: #5865f2;
-    --su-brand-youtube: #ff0000;
-    --su-brand-instagram-grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    --su-accent-amber: #d48d21;
-    --su-accent-amber-hover: rgba(212, 140, 33, 0.54);
-    --su-menu-hover-bg: rgba(26, 26, 26, 0.54);
+    /* ======================================================================
+       3. SURFACES, BORDERS & TEXT
+       ====================================================================== */
+    --ui-surface-base: #000000;
+    --ui-surface-stage: #0a0a0d;
+    --ui-surface-recess: #040406;
+    --ui-surface-display: #040406;
+    --ui-surface-well: rgba(5, 5, 8, 0.82);
+    --ui-surface-frame: #121218;
+    --ui-surface-content: rgba(14, 14, 20, 0.88);
+    --ui-surface-panel: rgba(13, 13, 18, 0.96);
+    --ui-surface-modal: rgba(10, 10, 14, 0.95);
+    --ui-surface-backdrop: rgba(4, 4, 8, 0.76);
+    --ui-surface-backdrop-quick: rgba(4, 4, 8, 0.48);
+    --ui-surface-control: #1e1e28;
+    --ui-surface-control-hover: #272734;
+    --ui-surface-subtle: rgba(255, 255, 255, 0.03);
+    --ui-surface-input: rgba(255, 255, 255, 0.05);
+    --ui-surface-hover: rgba(255, 255, 255, 0.11);
+    --ui-surface-active: rgba(255, 255, 255, 0.16);
 
-    /* Typography Font Stacks */
-    --su-font-heading: 'Inter', sans-serif;
-    --su-font-main: 'Noto Sans', sans-serif;
-    --su-font-mono: ui-monospace, 'SFMono-Regular', 'Consolas', 'Courier New', monospace;
+    --ui-border-default: rgba(0, 0, 0, 0.90);
+    --ui-border-subtle: rgba(255, 255, 255, 0.10);
+    --ui-border-strong: rgba(255, 255, 255, 0.22);
+    --ui-border-active: var(--ui-color-accent);
 
-    /* Typography Scale */
-    --su-text-xs: 0.6875rem;
-    --su-text-sm: 0.75rem;
-    --su-text-base: 0.875rem;
-    --su-text-md: 0.9375rem;
+    --ui-text-primary: #ececec;
+    --ui-text-muted: rgba(255, 255, 255, 0.62);
+    --ui-text-subtle: rgba(255, 255, 255, 0.48);
+    --ui-text-emphasis: #ffffff;
+    --ui-text-on-accent: #000000;
+    --ui-text-inverse: #000000;
 
-    --su-font-weight-normal: 400;
-    --su-font-weight-bold: 800;
+    /* ======================================================================
+       4. GOLDEN RATIO (φ), TYPOGRAPHY, SPACING, RADII, ELEVATION & Z-INDEX
+       ====================================================================== */
+    --ui-phi: 1.61803398875;
+    --ui-phi-inv: 0.61803398875;
+    --ui-phi-sqrt: 1.27201964951;
 
-    --su-line-height-tight: 1.4;
-    --su-line-height-base: 1.5;
+    --ui-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --ui-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --ui-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-    /* Letter Spacing (Tracking) */
-    --su-tracking-tight: -0.05em;
-    --su-tracking-normal: 0;
-    --su-tracking-wide: 0.1em;
+    /* Compact Tool Scale (Fixed for high-density 60fps panels) */
+    --ui-font-size-2xs: 0.5625rem;
+    /* 9px */
+    --ui-font-size-xs: 0.6875rem;
+    /* 11px */
+    --ui-font-size-sm: 0.75rem;
+    /* 12px */
+    --ui-font-size-md: 0.8125rem;
+    /* 13px */
+    --ui-font-size-lg: 1rem;
+    /* 16px — Editorial Base */
 
-    /* Elevation & Opacity */
-    --su-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.85);
-    --su-opacity-hover: 0.77;
+    /* Editorial & Display Scale (√φ half-steps from 1rem) */
+    --ui-font-size-xl: calc(var(--ui-font-size-lg) * var(--ui-phi-sqrt));
+    /* ~20.35px (h4) */
+    --ui-font-size-2xl: calc(var(--ui-font-size-lg) * var(--ui-phi));
+    /* ~25.89px (h3) */
+    --ui-font-size-3xl: calc(var(--ui-font-size-2xl) * var(--ui-phi-sqrt));
+    /* ~32.93px (h2) */
+    --ui-font-size-4xl: calc(var(--ui-font-size-2xl) * var(--ui-phi));
+    /* ~41.89px (h1 / Display) */
 
-    /* Z-Index Scale (Critical for Component Stacking) */
-    --su-z-cookie: 10000;
-    --su-z-modal: 9999;
-    --su-z-menu: 9000;
-    --su-z-tooltip: 8000;
-    --su-z-dropdown: 7000;
+    --ui-font-weight-normal: 400;
+    --ui-font-weight-medium: 500;
+    --ui-font-weight-bold: 700;
+    --ui-font-weight-heavy: 800;
 
-    /* Spacing Scale */
-    --su-space-xs: 4px;
-    --su-space-sm: 8px;
-    --su-space-md: 16px;
-    --su-space-lg: 24px;
-    --su-space-xl: 32px;
+    --ui-line-height-none: 1;
+    --ui-line-height-tight: var(--ui-phi-sqrt);
+    /* 1.272 — Headings */
+    --ui-line-height-base: 1.5;
+    /* Compact UI controls */
+    --ui-line-height-content: var(--ui-phi);
+    /* 1.618 — Long-form reading */
 
-    /* Granular Spacing Scale (Replaces magic padding values) */
-    --su-space-2: 2px;
-    --su-space-4: 4px;
-    --su-space-5: 5px;
-    --su-space-6: 6px;
-    --su-space-8: 8px;
-    --su-space-10: 10px;
-    --su-space-12: 12px;
-    --su-space-15: 15px;
-    --su-space-16: 16px;
-    --su-space-20: 20px;
+    --ui-measure: 65ch;
+    --ui-measure-narrow: calc(65ch * var(--ui-phi-inv));
 
-    /* Icon & Avatar Sizing Scale */
-    --su-icon-sm: 22px;
-    --su-icon-md: 24px;
-    --su-icon-lg: 28px;
-    --su-icon-xl: 34px;
-    --su-icon-2xl: 42px;
+    --ui-tracking-tight: -0.03em;
+    --ui-tracking-normal: 0;
+    --ui-tracking-wide: 0.04em;
+    --ui-tracking-wider: 0.08em;
 
-    /* Add global border stroke */
-    --su-border-thin: 1px solid var(--su-border-dark);
+    /* Page Layout & Golden Proportions */
+    --ui-container-sm: 720px;
+    --ui-container-md: 1080px;
+    --ui-container-lg: 1440px;
+    --ui-split-major: 61.8034fr;
+    --ui-split-minor: 38.1966fr;
+    --ui-ratio-golden: 1.61803398875 / 1;
 
-    /* Semantic Button Sizes (Padding & Text) */
-    --su-btn-padding-sm: var(--su-space-6) var(--su-space-12);
-    --su-btn-padding-md: var(--su-space-12) var(--su-space-16);
-    --su-btn-padding-lg: var(--su-space-12) var(--su-space-20);
+    /* Spacing, Radii, Icons, Elevation & Z-Index */
+    --ui-space-2xs: 2px;
+    --ui-space-xs: 4px;
+    --ui-space-sm: 8px;
+    --ui-space-md: 12px;
+    --ui-space-lg: 16px;
+    --ui-space-xl: 24px;
+    --ui-space-2xl: 32px;
 
-    --su-btn-text-sm: var(--su-text-xs);
-    --su-btn-text-md: var(--su-text-md);
-    --su-btn-text-lg: var(--su-text-base);
+    --ui-radius-xs: 2px;
+    --ui-radius-sm: 4px;
+    --ui-radius-md: 6px;
+    --ui-radius-round: 9999px;
 
-    /* Semantic Button States & Colors */
-    --su-btn-bg-default: var(--su-color-transparent);
-    --su-btn-bg-primary: var(--su-text-white);
-    --su-btn-bg-hover: var(--su-brand-shadow);
+    --ui-icon-xs: 13px;
+    --ui-icon-sm: 16px;
+    --ui-icon-md: 22px;
+    --ui-icon-lg: 28px;
+    --ui-icon-xl: 36px;
 
-    --su-btn-color-default: var(--su-text-muted);
-    --su-btn-color-primary: var(--su-bg-main);
-    --su-btn-color-hover: var(--su-color-black);
+    --ui-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.85);
 
-    --su-btn-border: 1px solid var(--su-border-dark);
+    --ui-z-dropdown: 7000;
+    --ui-z-tooltip: 8000;
+    --ui-z-navigation: 9000;
+    --ui-z-marquee: 9500;
+    --ui-z-modal: 10000;
+    --ui-z-popover: 10050;
+    --ui-z-cookie: 10100;
 
-    /* Form & UI Radii */
-    --su-radius-sm: 4px;
-    --su-radius-md: 6px;
-    --su-radius-round: 50%;
+    /* ======================================================================
+       5. FOCUS, MOTION, DENSITY (Comfortable Default) & SAFE AREAS
+       ====================================================================== */
+    --ui-focus-width: 2px;
+    --ui-focus-offset: 1px;
+    --ui-focus-ring: var(--ui-focus-width) solid var(--ui-color, var(--ui-color-accent));
 
-    /* Transitions */
-    --su-transition-fast: all 0.2s ease;
-    --su-transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    --ui-transition-fast: 120ms ease;
+    --ui-transition-smooth: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    --ui-control-height-sm: 28px;
+    --ui-control-height-md: 36px;
+    --ui-control-height-lg: 44px;
+    --ui-thumb-width: 12px;
+    --ui-thumb-height: 18px;
+    --ui-track-height: 6px;
+    --ui-hit-padding: 0px;
+
+    --ui-navigation-offset: 64px;
+
+    --ui-safe-top: env(safe-area-inset-top, 0px);
+    --ui-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --ui-safe-left: env(safe-area-inset-left, 0px);
+    --ui-safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* ==========================================================================
+   DENSITY MODES (Explicit Opt-In + Automatic Coarse Pointer Upgrade)
+   ========================================================================== */
+[data-density="compact"] {
+    --ui-control-height-sm: 20px;
+    --ui-control-height-md: 26px;
+    --ui-control-height-lg: 32px;
+    --ui-thumb-width: 8px;
+    --ui-thumb-height: 14px;
+}
+
+[data-density="touch"] {
+    --ui-control-height-sm: 36px;
+    --ui-control-height-md: 44px;
+    --ui-control-height-lg: 52px;
+    --ui-thumb-width: 18px;
+    --ui-thumb-height: 24px;
+    --ui-hit-padding: 8px;
+}
+
+@media (pointer: coarse) {
+    :root:not([data-density="compact"]) {
+        --ui-control-height-sm: 36px;
+        --ui-control-height-md: 44px;
+        --ui-control-height-lg: 52px;
+        --ui-thumb-width: 18px;
+        --ui-thumb-height: 24px;
+        --ui-hit-padding: 8px;
+    }
+
+    [data-density="compact"] {
+        --ui-thumb-width: 16px;
+        --ui-thumb-height: 20px;
+        --ui-hit-padding: 8px;
+    }
+}
+
+/* ==========================================================================
+   LIGHT THEME (Harmonized WCAG-AA+ Daylight Palette)
+   ========================================================================== */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --ui-palette-amber: #9a4406;
+    --ui-palette-cyan: #0d6b63;
+    --ui-palette-magenta: #ad1457;
+    --ui-palette-blue: #036096;
+    --ui-palette-purple: #6322c7;
+    --ui-palette-green: #146c34;
+    --ui-palette-red: #c81e1e;
+    --ui-palette-indigo: #3b30b8;
+
+    --ui-surface-base: #ffffff;
+    --ui-surface-stage: #f5f5f8;
+    --ui-surface-recess: #e2e2eb;
+    --ui-surface-display: #060609;
+    --ui-surface-well: rgba(247, 247, 250, 0.90);
+    --ui-surface-frame: #ededf2;
+    --ui-surface-content: rgba(241, 241, 246, 0.92);
+    --ui-surface-panel: rgba(242, 242, 247, 0.96);
+    --ui-surface-modal: rgba(250, 250, 252, 0.98);
+    --ui-surface-backdrop: rgba(15, 23, 42, 0.42);
+    --ui-surface-backdrop-quick: rgba(15, 23, 42, 0.24);
+    --ui-surface-control: #e1e1e9;
+    --ui-surface-control-hover: #d7d7e2;
+    --ui-surface-subtle: rgba(0, 0, 0, 0.03);
+    --ui-surface-input: rgba(0, 0, 0, 0.05);
+    --ui-surface-hover: rgba(0, 0, 0, 0.10);
+    --ui-surface-active: rgba(0, 0, 0, 0.15);
+
+    --ui-border-default: rgba(0, 0, 0, 0.16);
+    --ui-border-subtle: rgba(0, 0, 0, 0.10);
+    --ui-border-strong: rgba(0, 0, 0, 0.28);
+
+    --ui-text-primary: #131313;
+    --ui-text-muted: rgba(0, 0, 0, 0.62);
+    --ui-text-subtle: rgba(0, 0, 0, 0.50);
+    --ui-text-emphasis: #000000;
+    --ui-text-on-accent: #ffffff;
+    --ui-text-inverse: #ffffff;
+
+    --ui-shadow-overlay: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: HIGH CONTRAST & REDUCED MOTION
+   ========================================================================== */
+:root[data-contrast="high"] {
+    --ui-border-default: rgba(255, 255, 255, 0.65);
+    --ui-border-subtle: rgba(255, 255, 255, 0.38);
+    --ui-border-strong: rgba(255, 255, 255, 0.85);
+    --ui-text-muted: rgba(255, 255, 255, 0.88);
+    --ui-text-subtle: rgba(255, 255, 255, 0.72);
+    --ui-text-primary: #ffffff;
+    --ui-focus-offset: 2px;
+}
+
+:root[data-theme="light"][data-contrast="high"] {
+    --ui-border-default: rgba(3, 7, 18, 0.72);
+    --ui-border-subtle: rgba(3, 7, 18, 0.42);
+    --ui-border-strong: #030712;
+    --ui-text-muted: #1f2937;
+    --ui-text-subtle: #374151;
+    --ui-text-primary: #030712;
+    --ui-focus-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+    :root:not([data-contrast="normal"]) {
+        --ui-border-default: rgba(255, 255, 255, 0.65);
+        --ui-border-subtle: rgba(255, 255, 255, 0.38);
+        --ui-border-strong: rgba(255, 255, 255, 0.85);
+        --ui-text-muted: rgba(255, 255, 255, 0.88);
+        --ui-text-subtle: rgba(255, 255, 255, 0.72);
+        --ui-text-primary: #ffffff;
+        --ui-focus-offset: 2px;
+    }
+
+    :root[data-theme="light"]:not([data-contrast="normal"]) {
+        --ui-border-default: rgba(3, 7, 18, 0.72);
+        --ui-border-subtle: rgba(3, 7, 18, 0.42);
+        --ui-border-strong: #030712;
+        --ui-text-muted: #1f2937;
+        --ui-text-subtle: #374151;
+        --ui-text-primary: #030712;
+        --ui-focus-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ui-transition-fast: 0ms;
+        --ui-transition-smooth: 0ms;
+    }
 }

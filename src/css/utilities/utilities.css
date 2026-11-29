@@ -1,0 +1,148 @@
+/* src/css/utilities/utilities.css */
+[data-color="amber"] {
+    --ui-color: var(--ui-palette-amber);
+}
+
+[data-color="cyan"] {
+    --ui-color: var(--ui-palette-cyan);
+}
+
+[data-color="magenta"] {
+    --ui-color: var(--ui-palette-magenta);
+}
+
+[data-color="blue"] {
+    --ui-color: var(--ui-palette-blue);
+}
+
+[data-color="purple"] {
+    --ui-color: var(--ui-palette-purple);
+}
+
+[data-color="green"] {
+    --ui-color: var(--ui-palette-green);
+}
+
+[data-color="red"] {
+    --ui-color: var(--ui-palette-red);
+}
+
+[data-color="indigo"] {
+    --ui-color: var(--ui-palette-indigo);
+}
+
+[data-color="primary"] {
+    --ui-color: var(--ui-color-primary);
+}
+
+[data-color="accent"] {
+    --ui-color: var(--ui-color-accent);
+}
+
+[data-color="positive"] {
+    --ui-color: var(--ui-color-positive);
+}
+
+[data-color="warning"] {
+    --ui-color: var(--ui-color-warning);
+}
+
+[data-color="danger"] {
+    --ui-color: var(--ui-color-danger);
+}
+
+[data-color="info"] {
+    --ui-color: var(--ui-color-info);
+}
+
+.ui-text[data-color] {
+    color: var(--ui-color);
+}
+
+.ui-flex-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.ui-flex-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.ui-flex-wrap {
+    flex-wrap: wrap;
+}
+
+.ui-flex-1 {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-flex-fit {
+    flex: 0 0 auto;
+}
+
+.ui-fill {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+}
+
+.ui-gap-2xs {
+    gap: var(--ui-space-2xs);
+}
+
+.ui-gap-xs {
+    gap: var(--ui-space-xs);
+}
+
+.ui-gap-sm {
+    gap: var(--ui-space-sm);
+}
+
+.ui-gap-md {
+    gap: var(--ui-space-md);
+}
+
+.ui-gap-lg {
+    gap: var(--ui-space-lg);
+}
+
+.ui-text-left {
+    text-align: left;
+}
+
+.ui-text-center {
+    text-align: center;
+}
+
+.ui-text-right {
+    text-align: right;
+}
+
+.ui-hidden {
+    display: none !important;
+}
+
+.ui-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ui-marquee-box {
+    position: fixed;
+    z-index: var(--ui-z-marquee);
+    pointer-events: none;
+    border: 1px solid var(--ui-color, var(--ui-color-accent));
+    outline: 1px solid var(--ui-border-default);
+    background: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 14%, transparent);
+    border-radius: var(--ui-radius-xs);
+}

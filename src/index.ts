@@ -1,28 +1,24 @@
-// Import Classes & Registrars
-import { SuButton, registerSuButton } from './elements/basic/su-button/su-button.ts';
-import { SuClock, registerSuClock } from './elements/basic/su-clock/su-clock.ts';
-import { SuEmbed, registerSuEmbed } from './elements/basic/su-embed/su-embed.ts';
-import { SuActionContainer, registerSuActionContainer } from './elements/containers/su-action-container/su-action-container.ts';
-import { SuCookie, registerSuCookie } from './elements/composites/su-cookie/su-cookie.ts';
-import { SuMenu, registerSuMenu } from './elements/composites/su-menu/su-menu.ts';
-import './css/style.css';
+// src/index.ts
+export const VERSION: string = __VERSION__;
 
-// Master Registration Helper
+import './css/style.css';
+import { registerUiButton } from './elements/basic/Button.ts';
+import { registerUiClock } from './elements/basic/Clock.ts';
+import { registerUiEmbed } from './elements/basic/Embed.ts';
+import { registerUiActionRow } from './elements/containers/ActionRow.ts';
+import { registerUiCookieBanner } from './elements/composites/CookieBanner.ts';
+import { registerUiNavigationBar } from './elements/composites/NavigationBar.ts';
+
 export function registerAllComponents(): void {
-    registerSuButton();
-    registerSuClock();
-    registerSuEmbed();
-    registerSuActionContainer();
-    registerSuCookie();
-    registerSuMenu();
+    registerUiButton();
+    registerUiClock();
+    registerUiEmbed();
+    registerUiActionRow();
+    registerUiCookieBanner();
+    registerUiNavigationBar();
 }
 
-// Named Exports
-export {
-    SuButton, registerSuButton,
-    SuClock, registerSuClock,
-    SuEmbed, registerSuEmbed,
-    SuActionContainer, registerSuActionContainer,
-    SuCookie, registerSuCookie,
-    SuMenu, registerSuMenu
-};
+export * from './contracts.ts';
+export * from './elements/index.ts';
+export * from './interactions/index.ts';
+export * from './modulation/index.ts';

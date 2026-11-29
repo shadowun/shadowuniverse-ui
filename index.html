@@ -4,46 +4,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shadow Universe UI - Sandbox</title>
-
-    <!-- Import the bundled CSS (with SVGs baked in) -->
+    <meta name="description"
+        content="Zero-dependency UI engine, CSS token architecture, headless pointer/viewport utilities, and native Web Components.">
+    <title>@shadowuniverse/ui — Complete Engine Showcase</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%239499ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffb02e'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./dist/index.css">
-
-    <!-- Setup a basic dark background for testing -->
-    <style>
-        body {
-            background-color: #000;
-            color: #fff;
-            padding: 2rem;
-            font-family: sans-serif;
-        }
-
-        .sandbox-container {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
-    </style>
+    <link rel="stylesheet" href="./demo/showcase.css">
 </head>
 
-<body>
+<body class="ui-page">
+    <div class="ui-container">
+        <header class="ui-page-header">
+            <div class="ui-flex-row ui-flex-wrap ui-gap-sm">
+                <h3>@shadowuniverse/ui</h3>
+                <ui-clock format="utc"></ui-clock>
+                <ui-clock format="local"></ui-clock>
+            </div>
+            <div id="global-toolbar" class="ui-flex-row ui-flex-wrap ui-gap-sm"></div>
+        </header>
 
-    <div class="sandbox-container">
-        <h2>Component Sandbox</h2>
+        <div id="alerts-slot" class="ui-stack ui-stack--sm showcase-alerts"></div>
 
-        <!-- Drop your components here to test them -->
-        <su-button>Test Button</su-button>
+        <!-- Golden Ratio Page Split (61.8% Major / 38.2% Minor): Foundations -->
+        <section class="ui-split" aria-label="Design System Foundations">
+            <!-- 01 · Typography & Editorial Content -->
+            <article class="ui-panel">
+                <div class="ui-panel-header">
+                    <div class="ui-panel-toggle">
+                        <span class="ui-text ui-text--accent ui-text--bold">01 · TYPOGRAPHY &amp; CONTENT (√φ
+                            SCALE)</span>
+                    </div>
+                </div>
+                <div class="ui-panel-content">
+                    <div class="ui-stack ui-stack--sm">
+                        <div class="type-scale-row">
+                            <h1>Display Heading</h1>
+                            <span class="type-scale-meta">h1 · 4xl (φ²)</span>
+                        </div>
+                        <div class="type-scale-row">
+                            <h2>Section Heading</h2>
+                            <span class="type-scale-meta">h2 · 3xl (φ·√φ)</span>
+                        </div>
+                        <div class="type-scale-row">
+                            <h3>Subsection Heading</h3>
+                            <span class="type-scale-meta">h3 · 2xl (φ)</span>
+                        </div>
+                        <div class="type-scale-row">
+                            <h4>Panel &amp; Card Title</h4>
+                            <span class="type-scale-meta">h4 · xl (√φ)</span>
+                        </div>
+                    </div>
 
-        <!-- Add your su-menu here to debug that breakpoint! -->
+                    <hr class="ui-divider">
+
+                    <div class="ui-content">
+                        <p>
+                            Editorial copy uses <code>.ui-content</code> with a <code>65ch</code> measure and
+                            <code>1.618</code> golden line-height. Inline <a href="#showcase-grid">hyperlinks</a>
+                            and <code>--ui-font-mono</code> tokens adapt cleanly across Dark, Light, and High-Contrast
+                            themes.
+                        </p>
+                        <blockquote>
+                            Golden proportions unify long-form documentation and 60fps real-time tool surfaces under one
+                            token namespace.
+                        </blockquote>
+                        <pre><code>import '@shadowuniverse/ui/css';
+import { registerAllComponents } from '@shadowuniverse/ui';
+registerAllComponents();</code></pre>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 02 · Color, Context & Surface Tokens -->
+            <article class="ui-panel">
+                <div class="ui-panel-header">
+                    <div class="ui-panel-toggle">
+                        <span class="ui-text ui-text--bold" data-color="cyan">02 · COLOR &amp; SURFACE TOKENS</span>
+                    </div>
+                </div>
+                <div id="tokens-panel-content" class="ui-panel-content"></div>
+            </article>
+        </section>
+
+        <!-- Main Component Grid -->
+        <main id="showcase-grid" class="ui-grid">
+            <!-- 03 · Declarative HTML Web Components -->
+            <section class="ui-panel">
+                <div class="ui-panel-header">
+                    <div class="ui-panel-toggle">
+                        <span class="ui-text ui-text--accent ui-text--bold">03 · DECLARATIVE WEB COMPONENTS</span>
+                    </div>
+                </div>
+                <div class="ui-panel-content">
+                    <span class="ui-field-label">&lt;ui-button&gt; + &lt;ui-action-row&gt;</span>
+                    <ui-action-row layout="cluster">
+                        <ui-button variant="primary" size="lg">Primary LG</ui-button>
+                        <ui-button variant="accent" size="md">Accent MD</ui-button>
+                        <ui-button variant="danger" size="md">Danger</ui-button>
+                        <ui-button variant="ghost" size="sm">Ghost SM</ui-button>
+                        <ui-button variant="primary" size="sm" disabled>Disabled</ui-button>
+                    </ui-action-row>
+
+                    <hr class="ui-divider">
+
+                    <span class="ui-field-label">&lt;ui-embed ratio="golden"&gt; (φ : 1)</span>
+                    <ui-embed ratio="golden">
+                        <div class="embed-demo-surface">GOLDEN RATIO STAGE EMBED (1.618 : 1)</div>
+                    </ui-embed>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <!-- Import and register the JS components -->
-    <script type="module">
-        import { registerAllComponents } from './dist/index.js';
-        registerAllComponents();
-    </script>
-    <su-menu active-tab="home" active-app="vimeo" notified-apps="instagram,discord"></su-menu>
+    <ui-cookie-banner></ui-cookie-banner>
+    <ui-navigation-bar active-tab="wtf" active-app="discord" notified-apps="vimeo,discord"></ui-navigation-bar>
 
+    <script type="module" src="./demo/showcase.js"></script>
 </body>
 
 </html>

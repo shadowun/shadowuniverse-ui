@@ -1,0 +1,15 @@
+/* src/css/utilities/images.css */
+.image-universewtf,
+.image-universela {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.image-universewtf {
+    background-image: url("../../assets/images/universe-wtf-144x144.png");
+}
+
+.image-universela {
+    background-image: url("../../assets/images/universe-la-144x144.png");
+}

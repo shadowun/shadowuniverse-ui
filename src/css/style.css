@@ -1,16 +1,13 @@
-/* Layer 0 & 1 Base */
-@import './variables.css';
-@import './elements.css';
-@import './utilities/icons.css';
+/* src/css/style.css */
+@layer ui.tokens, ui.reset, ui.basic, ui.controls, ui.containers, ui.composites, ui.utilities;
 
-/* Basic Elements */
-@import '../elements/basic/su-button/su-button.css';
-@import '../elements/basic/su-clock/su-clock.css';
-@import '../elements/basic/su-embed/su-embed.css';
-
-/* Containers */
-@import '../elements/containers/su-action-container/su-action-container.css';
-
-/* Composite Elements */
-@import '../elements/composites/su-cookie/su-cookie.css';
-@import '../elements/composites/su-menu/su-menu.css';
+@import './fonts.css' layer(ui.tokens);
+@import './variables.css' layer(ui.tokens);
+@import './elements.css' layer(ui.reset);
+@import './elements/basic.css' layer(ui.basic);
+@import './elements/controls.css' layer(ui.controls);
+@import './elements/containers.css' layer(ui.containers);
+@import './elements/composites.css' layer(ui.composites);
+@import './utilities/icons.css' layer(ui.utilities);
+@import './utilities/images.css' layer(ui.utilities);
+@import './utilities/utilities.css' layer(ui.utilities);

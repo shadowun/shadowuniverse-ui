@@ -1,0 +1,528 @@
+/* src/css/elements/controls.css */
+.ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-xs);
+    contain: layout style;
+}
+
+.ui-field-label {
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-xs);
+    line-height: var(--ui-line-height-tight);
+    color: var(--ui-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--ui-tracking-wide);
+}
+
+.ui-field:hover .ui-field-label {
+    color: var(--ui-text-primary);
+}
+
+/* --- Slider --- */
+.ui-slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ui-space-sm);
+    min-height: var(--ui-control-height-sm);
+}
+
+.ui-slider-label-group {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-slider-reset-label {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ui-slider-value-input {
+    flex: 0 0 58px;
+    width: 58px;
+    background: transparent;
+    border-color: transparent;
+    font-weight: var(--ui-font-weight-bold);
+    text-align: right;
+    padding: 0 var(--ui-space-2xs);
+}
+
+.ui-slider-value-input:focus {
+    background: var(--ui-surface-frame);
+    border-color: var(--ui-color, var(--ui-text-primary));
+}
+
+/* --- Number Stepper --- */
+.ui-number-stepper {
+    display: inline-flex;
+    align-items: stretch;
+    flex: none;
+    margin: 0;
+    height: var(--ui-control-height-md);
+    background-color: var(--ui-surface-input);
+    border: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-xs);
+    overflow: hidden;
+    min-width: 0;
+    transition: border-color var(--ui-transition-fast), background-color var(--ui-transition-fast);
+}
+
+.ui-number-stepper--sm {
+    height: var(--ui-control-height-sm);
+}
+
+.ui-number-stepper--lg {
+    height: var(--ui-control-height-lg);
+}
+
+.ui-number-stepper:hover {
+    background-color: var(--ui-surface-hover);
+}
+
+.ui-number-stepper:focus-within {
+    background-color: var(--ui-surface-hover);
+    border-color: var(--ui-color, var(--ui-color-accent));
+}
+
+.ui-number-stepper:has(.ui-input:focus-visible) {
+    outline: var(--ui-focus-ring);
+    outline-offset: var(--ui-focus-offset);
+}
+
+.ui-number-stepper .ui-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+}
+
+.ui-stepper-rail {
+    flex: 0 0 var(--ui-icon-sm);
+    width: var(--ui-icon-sm);
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--ui-border-default);
+    background: var(--ui-surface-subtle);
+}
+
+.ui-stepper-button {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    line-height: 0;
+    touch-action: none;
+}
+
+.ui-stepper-button:first-child {
+    border-bottom: 1px solid var(--ui-border-default);
+}
+
+.ui-stepper-button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 24%, var(--ui-surface-frame));
+    color: var(--ui-text-emphasis);
+}
+
+.ui-stepper-button:active:not(:disabled) {
+    background: var(--ui-color, var(--ui-color-accent));
+    color: var(--ui-text-on-accent);
+}
+
+/* --- Cycle Button --- */
+.ui-cycle-button {
+    position: relative;
+    flex: none;
+    margin: 0;
+    display: inline-grid;
+    place-items: center;
+    height: var(--ui-control-height-md);
+    padding: 0 var(--ui-space-sm) var(--ui-space-2xs) var(--ui-space-sm);
+    background: var(--ui-surface-input);
+    border: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-xs);
+    overflow: hidden;
+    cursor: pointer;
+    font-family: var(--ui-font-mono);
+    color: var(--ui-text-primary);
+    white-space: nowrap;
+    transition: background-color var(--ui-transition-fast), border-color var(--ui-transition-fast);
+}
+
+.ui-cycle-button--sm {
+    height: var(--ui-control-height-sm);
+    padding: 0 var(--ui-space-xs) var(--ui-space-2xs) var(--ui-space-xs);
+}
+
+.ui-cycle-button--lg {
+    height: var(--ui-control-height-lg);
+}
+
+.ui-cycle-button:hover:not(:disabled) {
+    background: var(--ui-surface-frame);
+    border-color: var(--ui-color, var(--ui-border-strong));
+}
+
+.ui-cycle-button.is-active {
+    background: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 14%, var(--ui-surface-frame));
+    border-color: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 60%, var(--ui-border-default));
+}
+
+.ui-cycle-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.ui-cycle-label,
+.ui-cycle-sizer {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2xs);
+    font-size: var(--ui-font-size-xs);
+    font-weight: var(--ui-font-weight-bold);
+    line-height: var(--ui-line-height-none);
+    letter-spacing: var(--ui-tracking-wide);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.ui-cycle-button--sm .ui-cycle-label,
+.ui-cycle-button--sm .ui-cycle-sizer {
+    font-size: var(--ui-font-size-2xs);
+}
+
+.ui-cycle-sizer {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+}
+
+.ui-cycle-segments {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--ui-space-2xs);
+    display: flex;
+    gap: 1px;
+    background: var(--ui-border-default);
+    pointer-events: none;
+}
+
+.ui-cycle-segment {
+    flex: 1 1 0;
+    height: 100%;
+    background: var(--ui-surface-hover);
+}
+
+.ui-cycle-segment.is-active {
+    background: var(--ui-color, var(--ui-color-accent));
+}
+
+/* --- Switch --- */
+.ui-switch-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-sm);
+    min-height: var(--ui-control-height-sm);
+    cursor: pointer;
+}
+
+.ui-switch-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-sm);
+    height: var(--ui-control-height-md);
+    padding: 0 var(--ui-space-sm);
+    background: var(--ui-surface-input);
+    border: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-xs);
+    cursor: pointer;
+}
+
+/* --- Tab Group --- */
+.ui-tab-group {
+    display: flex;
+    gap: var(--ui-space-2xs);
+    background: var(--ui-surface-recess);
+    border: 1px solid var(--ui-border-default);
+    padding: var(--ui-space-2xs);
+    border-radius: var(--ui-radius-sm);
+}
+
+.ui-tab-group--horizontal {
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.ui-tab-group--horizontal .ui-tab-button {
+    flex: 1 1 0;
+}
+
+.ui-tab-group--vertical {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.ui-button.ui-tab-button {
+    min-height: var(--ui-control-height-sm);
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    color: var(--ui-text-muted);
+    font-weight: var(--ui-font-weight-bold);
+}
+
+.ui-button.ui-tab-button:hover:not(:disabled) {
+    background: var(--ui-surface-input);
+    color: var(--ui-text-primary);
+    border-bottom-color: var(--ui-border-subtle);
+}
+
+.ui-button.ui-tab-button.is-active {
+    background: var(--ui-surface-frame);
+    color: var(--ui-text-emphasis);
+    border-color: var(--ui-border-default);
+    border-bottom: 2px solid var(--ui-color, var(--ui-color-accent));
+}
+
+.ui-tab-group--sm {
+    padding: 1px;
+    gap: 1px;
+    border-radius: var(--ui-radius-xs);
+}
+
+/* --- Dimension Pair, Meter & Step Indicator --- */
+.ui-dimension-pair {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-xs);
+}
+
+.ui-dimension-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    width: 100%;
+}
+
+.ui-dimension-row>.ui-number-stepper {
+    flex: 1 1 0;
+    width: 100%;
+}
+
+.ui-dimension-separator {
+    color: var(--ui-text-muted);
+    font-size: var(--ui-font-size-xs);
+}
+
+.ui-meter-track {
+    width: 100%;
+    height: var(--ui-space-sm);
+    background: var(--ui-surface-recess);
+    border: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-xs);
+    overflow: hidden;
+}
+
+.ui-meter-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--ui-color, var(--ui-color-accent));
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+}
+
+.ui-meter--sm {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    padding: var(--ui-space-2xs) var(--ui-space-xs);
+    background: var(--ui-surface-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-xs);
+}
+
+.ui-meter-track--sm {
+    width: 42px;
+    height: var(--ui-track-height);
+    background: var(--ui-surface-input);
+}
+
+.ui-step-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+}
+
+.ui-step-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ui-icon-sm);
+    height: var(--ui-icon-sm);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-2xs);
+    font-weight: var(--ui-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-xs);
+    color: var(--ui-text-muted);
+    background: var(--ui-surface-recess);
+}
+
+.ui-step-box.is-active {
+    border-color: var(--ui-text-emphasis);
+    background: var(--ui-text-emphasis);
+    color: var(--ui-text-inverse);
+}
+
+.ui-step-box.is-accent-step.is-active {
+    border-color: var(--ui-color, var(--ui-color-accent));
+    background: var(--ui-color, var(--ui-color-accent));
+    color: var(--ui-text-on-accent);
+}
+
+/* --- Seven-Segment Analog LED Readout --- */
+.ui-seven-segment {
+    --segment-lit: var(--ui-color, var(--ui-color-accent));
+    --segment-unlit: color-mix(in srgb, var(--segment-lit) 9%, transparent);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-xs);
+    padding: var(--ui-space-sm);
+    background:
+        repeating-linear-gradient(180deg,
+            transparent 0px,
+            transparent 2px,
+            rgba(0, 0, 0, 0.28) 2px,
+            rgba(0, 0, 0, 0.28) 3px),
+        var(--ui-surface-display);
+    border-top: 1px solid var(--ui-surface-base);
+    border-bottom: 1px solid var(--ui-border-subtle);
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-seven-segment-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--ui-space-xs);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-2xs);
+    font-weight: var(--ui-font-weight-bold);
+    letter-spacing: var(--ui-tracking-wider);
+    color: rgba(255, 255, 255, 0.48);
+}
+
+.ui-seven-segment-meta-accent {
+    color: var(--segment-lit);
+}
+
+.ui-seven-segment-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: var(--ui-space-2xs);
+}
+
+.ui-seven-segment-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.ui-seven-segment-digits {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2xs);
+}
+
+.ui-seven-segment-digit {
+    width: 17px;
+    height: 30px;
+    overflow: visible;
+    transform: skewX(-6deg);
+}
+
+.ui-seven-segment-digit.is-dimmed {
+    opacity: 0.80;
+}
+
+.ui-seven-segment-bar {
+    fill: var(--segment-unlit);
+    transition: fill 30ms linear;
+}
+
+.ui-seven-segment-bar.is-lit {
+    fill: var(--segment-lit);
+}
+
+.ui-seven-segment-separator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-xs);
+    padding-bottom: var(--ui-space-md);
+    flex: 0 0 var(--ui-space-sm);
+    transform: skewX(-6deg);
+}
+
+.ui-seven-segment-separator--dot {
+    justify-content: flex-end;
+    padding-bottom: var(--ui-space-xs);
+}
+
+.ui-seven-segment-dot {
+    width: var(--ui-space-xs);
+    height: var(--ui-space-xs);
+    border-radius: var(--ui-radius-round);
+    background: var(--segment-lit);
+    opacity: 0.9;
+}
+
+.ui-seven-segment.is-paused .ui-seven-segment-dot {
+    opacity: 0.35;
+}
+
+.ui-seven-segment-unit {
+    margin-top: var(--ui-space-xs);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-2xs);
+    font-weight: var(--ui-font-weight-bold);
+    letter-spacing: var(--ui-tracking-wider);
+    color: rgba(255, 255, 255, 0.42);
+}
+
+.is-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}

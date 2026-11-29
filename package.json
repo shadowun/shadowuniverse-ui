@@ -1,23 +1,50 @@
 {
     "name": "@shadowuniverse/ui",
-    "version": "0.0.1",
-    "description": "Elemental design system, CSS architecture, and native Web Components for Shadow Universe.",
+    "version": "0.2.1",
+    "description": "Zero-dependency elemental UI engine, token system, and Web Components.",
     "type": "module",
-    "main": "dist/index.js",
+    "main": "./dist/index.js",
+    "types": "./dist/types/index.d.ts",
     "exports": {
-        ".": "./dist/index.js",
-        "./variables": "./src/css/variables.css",
-        "./css": "./dist/index.css"
+        ".": {
+            "types": "./dist/types/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./contracts": {
+            "types": "./dist/types/contracts.d.ts",
+            "import": "./dist/contracts.js"
+        },
+        "./elements": {
+            "types": "./dist/types/elements/index.d.ts",
+            "import": "./dist/elements.js"
+        },
+        "./interactions": {
+            "types": "./dist/types/interactions/index.d.ts",
+            "import": "./dist/interactions.js"
+        },
+        "./modulation": {
+            "types": "./dist/types/modulation/index.d.ts",
+            "import": "./dist/modulation.js"
+        },
+        "./css": "./dist/index.css",
+        "./tokens": "./dist/css/tokens.css"
     },
+    "sideEffects": [
+        "**/*.css"
+    ],
     "files": [
         "src",
         "dist"
     ],
     "scripts": {
-        "build": "esbuild src/index.ts --bundle --format=esm --target=esnext --outfile=dist/index.js --loader:.svg=dataurl --minify",
-        "watch": "esbuild src/index.ts --bundle --format=esm --target=esnext --outfile=dist/index.js --loader:.svg=dataurl --watch",
+        "build": "node tools/build.js --prod",
+        "watch": "node tools/build.js --watch",
         "dev": "npx wrangler pages dev .",
-        "prepare": "npm run build"
+        "context": "node tools/context.js",
+        "prepare": "npm run build",
+        "version:patch": "npm version patch --no-git-tag-version && npm run build",
+        "version:minor": "npm version minor --no-git-tag-version && npm run build",
+        "version:major": "npm version major --no-git-tag-version && npm run build"
     },
     "author": "Shadow Universe LLC",
     "license": "UNLICENSED",

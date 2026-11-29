@@ -1,0 +1,85 @@
+/* demo/showcase.css — Showcase-only specimen and stage styles */
+
+.showcase-alerts:empty {
+    display: none;
+}
+
+.interaction-stage {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    background: var(--ui-surface-display);
+    border: 1px solid var(--ui-border-default);
+    border-radius: var(--ui-radius-sm);
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+}
+
+.stage-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.embed-demo-surface {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ui-surface-recess);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-xs);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-xs);
+    color: var(--ui-text-muted);
+}
+
+.specimen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: var(--ui-space-xs);
+}
+
+.specimen-chip {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    padding: var(--ui-space-xs);
+    background: var(--ui-surface-frame);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-xs);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-2xs);
+    color: var(--ui-text-primary);
+    min-width: 0;
+}
+
+.specimen-chip-swatch {
+    width: var(--ui-icon-sm);
+    height: var(--ui-icon-sm);
+    border-radius: var(--ui-radius-xs);
+    border: 1px solid var(--ui-border-strong);
+    flex-shrink: 0;
+}
+
+.specimen-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.type-scale-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-space-md);
+    padding-bottom: var(--ui-space-xs);
+    border-bottom: 1px solid var(--ui-border-subtle);
+}
+
+.type-scale-meta {
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-2xs);
+    color: var(--ui-text-muted);
+    white-space: nowrap;
+}
