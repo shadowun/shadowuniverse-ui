@@ -35,7 +35,7 @@ export function setSelectOptions(
     selectedValue?: number | string
 ): void {
     const targetValue = selectedValue !== undefined ? selectedValue.toString() : undefined;
-    selectElement.innerHTML = '';
+    selectElement.replaceChildren();
 
     const normalizedEntries: SelectOptionEntry[] = Array.isArray(options)
         ? options

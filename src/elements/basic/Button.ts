@@ -122,7 +122,7 @@ export function setButtonContent(
 ): void {
     const color = getElementColor(buttonElement);
     const isSmall = buttonElement.classList.contains('ui-button--sm');
-    buttonElement.innerHTML = '';
+    buttonElement.replaceChildren();
 
     if (icon) {
         buttonElement.classList.add('ui-button--has-icon');

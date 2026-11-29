@@ -3,6 +3,7 @@ import type { BoundedValueControl, ColorValue, ControlSize } from '../../contrac
 import { attachPointerAbortListener } from '../../interactions/PointerSession.ts';
 import { setElementColor } from '../basic/ColorSwatch.ts';
 import { createNumberInput } from '../basic/Input.ts';
+import { createSvgNode } from '../basic/Svg.ts';
 
 export interface NumberStepperOptions {
     id?: string;
@@ -95,7 +96,7 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
     const createStepButton = (
         direction: 1 | -1,
         ariaLabel: string,
-        svgPathMarkup: string
+        pathData: string
     ): HTMLButtonElement => {
         const stepButton = document.createElement('button');
         stepButton.type = 'button';
@@ -103,7 +104,23 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
         stepButton.disabled = Boolean(options.disabled);
         stepButton.className = 'ui-stepper-button';
         stepButton.setAttribute('aria-label', ariaLabel);
-        stepButton.innerHTML = `<svg width="7" height="5" viewBox="0 0 8 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgPathMarkup}</svg>`;
+        stepButton.appendChild(
+            createSvgNode({
+                tag: 'svg',
+                attributes: {
+                    width: 7,
+                    height: 5,
+                    viewBox: '0 0 8 5',
+                    fill: 'none',
+                    stroke: 'currentColor',
+                    'stroke-width': 1.6,
+                    'stroke-linecap': 'round',
+                    'stroke-linejoin': 'round',
+                    'aria-hidden': 'true'
+                },
+                children: [createSvgNode({ tag: 'path', attributes: { d: pathData } })]
+            })
+        );
 
         let holdTimeoutId: ReturnType<typeof setTimeout> | null = null;
         let repeatIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -160,8 +177,8 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
         return stepButton;
     };
 
-    const incrementButton = createStepButton(1, 'Increment value', '<path d="M1 4L4 1L7 4"/>');
-    const decrementButton = createStepButton(-1, 'Decrement value', '<path d="M1 1L4 4L7 1"/>');
+    const incrementButton = createStepButton(1, 'Increment value', 'M1 4L4 1L7 4');
+    const decrementButton = createStepButton(-1, 'Decrement value', 'M1 1L4 4L7 1');
 
     railElement.append(incrementButton, decrementButton);
     containerElement.append(inputElement, railElement);

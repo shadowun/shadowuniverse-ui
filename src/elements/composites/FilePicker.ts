@@ -99,7 +99,7 @@ export function createFilePicker(options: FilePickerOptions): FilePickerHandle {
     return {
         element: containerElement,
         setDropdownOptions: (optionsMap: Record<string, string>, count: number): void => {
-            dropdownSlot.innerHTML = '';
+            dropdownSlot.replaceChildren();
             if (count <= 0) {
                 dropdownSlot.classList.add('ui-hidden');
                 return;

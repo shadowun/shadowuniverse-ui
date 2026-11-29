@@ -43,8 +43,7 @@ export class UiCookieBanner extends HTMLElement {
         });
 
         bannerElement.append(paragraphElement, actionsRow);
-        this.innerHTML = '';
-        this.appendChild(bannerElement);
+        this.replaceChildren(bannerElement);
     }
 
     private recordConsent(storageKey: string, decision: string): void {

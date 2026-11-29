@@ -145,7 +145,7 @@ export class UiNavigationBar extends HTMLElement {
 
         navElement.append(pagesGroup, appsGroup);
         this.innerHTML = '';
-        this.appendChild(navElement);
+        this.replaceChildren(navElement);
     }
 }
 

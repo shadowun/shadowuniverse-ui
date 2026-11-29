@@ -103,7 +103,7 @@ export function setPanelEmptyState(
     options: PanelEmptyStateOptions
 ): void {
     panelHandle.headerElement.querySelector('.ui-panel-actions')?.remove();
-    panelHandle.contentElement.innerHTML = '';
+    panelHandle.contentElement.replaceChildren();
     panelHandle.element.classList.add('ui-panel--empty');
     panelHandle.setOpen(true);
 
