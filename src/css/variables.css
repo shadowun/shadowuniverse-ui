@@ -196,6 +196,8 @@
     --ui-control-height-sm: 20px;
     --ui-control-height-md: 26px;
     --ui-control-height-lg: 32px;
+    --ui-icon-xs: 12px;
+    --ui-icon-sm: 13px;
     --ui-thumb-width: 8px;
     --ui-thumb-height: 14px;
 }
@@ -209,7 +211,7 @@
     --ui-hit-padding: 8px;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (hover: none) {
     :root:not([data-density="compact"]) {
         --ui-control-height-sm: 36px;
         --ui-control-height-md: 44px;
@@ -322,22 +324,5 @@
     :root {
         --ui-transition-fast: 0ms;
         --ui-transition-smooth: 0ms;
-    }
-}
-
-@media (pointer: coarse) and (hover: none) {
-    :root:not([data-density="compact"]) {
-        --ui-control-height-sm: 36px;
-        --ui-control-height-md: 44px;
-        --ui-control-height-lg: 52px;
-        --ui-thumb-width: 18px;
-        --ui-thumb-height: 24px;
-        --ui-hit-padding: 8px;
-    }
-
-    [data-density="compact"] {
-        --ui-thumb-width: 16px;
-        --ui-thumb-height: 20px;
-        --ui-hit-padding: 8px;
     }
 }

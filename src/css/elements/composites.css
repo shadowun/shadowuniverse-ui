@@ -7,7 +7,15 @@
 
 .ui-popover-trigger {
     min-width: var(--ui-control-height-md);
-    padding: 0 var(--ui-space-xs);
+    width: var(--ui-control-height-md);
+    height: var(--ui-control-height-md);
+    padding: 0;
+}
+
+.ui-popover-trigger.ui-button--sm {
+    min-width: var(--ui-control-height-sm);
+    width: var(--ui-control-height-sm);
+    height: var(--ui-control-height-sm);
 }
 
 .ui-popover-menu {
@@ -27,8 +35,14 @@
 
 .ui-popover-item {
     width: 100%;
+    height: auto;
+    min-height: var(--ui-control-height-md);
+    padding: var(--ui-space-xs) var(--ui-space-sm);
     justify-content: flex-start;
     text-align: left;
+    font-size: var(--ui-font-size-xs);
+    font-weight: var(--ui-font-weight-normal);
+    letter-spacing: var(--ui-tracking-normal);
 }
 
 /* --- Alert --- */

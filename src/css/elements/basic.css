@@ -141,7 +141,7 @@
     padding: var(--ui-space-xs);
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (hover: none) {
     .ui-button--sm::before {
         content: '';
         position: absolute;
@@ -475,6 +475,18 @@
     border-radius: var(--ui-radius-xs);
 }
 
+.ui-range:hover,
+.ui-range:focus-visible {
+    --track-empty: var(--ui-surface-frame);
+    --fill-rest: color-mix(in srgb, var(--ui-color, var(--ui-text-primary)) 86%, var(--ui-surface-recess));
+}
+
+.ui-range:active::-webkit-slider-thumb,
+.ui-range:active::-moz-range-thumb {
+    background: var(--ui-text-emphasis);
+    border-color: var(--ui-color, var(--ui-text-emphasis));
+}
+
 .ui-range:hover::-webkit-slider-thumb,
 .ui-range:focus-visible::-webkit-slider-thumb {
     background: var(--ui-text-emphasis);
@@ -613,6 +625,14 @@
 .ui-checkbox:focus-visible {
     outline: var(--ui-focus-ring);
     outline-offset: var(--ui-focus-offset);
+}
+
+.ui-checkbox:hover:not(:disabled) {
+    background-color: var(--ui-surface-frame);
+}
+
+.ui-checkbox:hover:not(:disabled):not(:checked)::after {
+    background-color: var(--ui-surface-active);
 }
 
 /* --- Badges, Swatches, Divider, Hint, KV, Clock & Embed --- */

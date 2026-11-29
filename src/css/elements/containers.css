@@ -94,6 +94,11 @@
     white-space: nowrap;
 }
 
+.ui-panel-toggle:focus-visible {
+    outline: var(--ui-focus-ring);
+    outline-offset: -2px;
+}
+
 .ui-panel-actions {
     flex: 0 0 auto;
     padding: var(--ui-space-xs) var(--ui-space-sm);
