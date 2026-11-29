@@ -590,14 +590,15 @@
     -webkit-appearance: none;
     appearance: none;
     position: relative;
-    display: inline-grid;
-    place-content: center;
-    width: var(--ui-icon-sm);
-    height: var(--ui-icon-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
     margin: 0;
+    padding: 0;
     background-color: var(--ui-surface-recess);
     border: 1px solid var(--ui-border-default);
-    border-bottom-color: var(--ui-border-subtle);
     border-radius: var(--ui-radius-xs);
     cursor: pointer;
     flex-shrink: 0;
@@ -605,6 +606,7 @@
 
 .ui-checkbox::after {
     content: '';
+    display: block;
     width: 6px;
     height: 6px;
     border-radius: 1px;
