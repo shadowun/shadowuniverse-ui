@@ -105,7 +105,7 @@ globalToolbar.append(
         size: 'sm',
         icon: 'reset',
         onClick: () => {
-            localStorage.removeItem('ui_cookie_consent');
+            localStorage.removeItem('cookie_consent');
             if (!document.querySelector('ui-cookie-banner')) {
                 document.body.appendChild(document.createElement('ui-cookie-banner'));
             }
@@ -372,7 +372,7 @@ const frequencyDisplay = createSevenSegmentDisplay({
     color: 'cyan',
     groups: [
         { digits: 3, padZero: false },
-        { digits: 2, unit: 'KHZ' }
+        { digits: 2, dimmed: true }
     ],
     values: [440, 0]
 });

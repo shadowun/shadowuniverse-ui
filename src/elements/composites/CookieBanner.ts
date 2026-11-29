@@ -1,7 +1,13 @@
 // src/elements/composites/CookieBanner.ts
 import { createActionRow } from '../containers/ActionRow.ts';
 
-const DEFAULT_CONSENT_KEY = 'ui_cookie_consent';
+const DEFAULT_CONSENT_KEY = 'cookie_consent';
+
+type ConsentDecision = 'granted' | 'denied';
+
+interface WindowWithGtag extends Window {
+    gtag?: (...args: unknown[]) => void;
+}
 
 export class UiCookieBanner extends HTMLElement {
     connectedCallback(): void {
@@ -13,7 +19,7 @@ export class UiCookieBanner extends HTMLElement {
         }
 
         const messageText = this.getAttribute('message') ||
-            'We use essential functional cookies to keep our ecosystem secure and operational.';
+            'We use cookies to analyze site traffic and keep our ecosystem secure and operational.';
 
         const bannerElement = document.createElement('div');
         bannerElement.className = 'ui-cookie-banner';
@@ -31,13 +37,13 @@ export class UiCookieBanner extends HTMLElement {
                     size: 'sm',
                     variant: 'primary',
                     color: 'positive',
-                    onClick: (): void => this.recordConsent(storageKey, 'accepted')
+                    onClick: (): void => this.recordConsent(storageKey, 'granted')
                 },
                 {
                     label: 'DECLINE',
                     size: 'sm',
                     variant: 'ghost',
-                    onClick: (): void => this.recordConsent(storageKey, 'declined')
+                    onClick: (): void => this.recordConsent(storageKey, 'denied')
                 }
             ]
         });
@@ -46,12 +52,32 @@ export class UiCookieBanner extends HTMLElement {
         this.replaceChildren(bannerElement);
     }
 
-    private recordConsent(storageKey: string, decision: string): void {
+    private recordConsent(storageKey: string, decision: ConsentDecision): void {
         try {
             localStorage.setItem(storageKey, decision);
         } catch {
             // Ignore storage write failure
         }
+
+        if (!this.hasAttribute('disable-gtag')) {
+            const globalWindow = window as WindowWithGtag;
+            if (typeof globalWindow.gtag === 'function') {
+                globalWindow.gtag('consent', 'update', {
+                    ad_storage: decision,
+                    ad_user_data: decision,
+                    ad_personalization: decision,
+                    analytics_storage: decision
+                });
+            }
+        }
+
+        this.dispatchEvent(
+            new CustomEvent('ui-consent-change', {
+                detail: { decision, storageKey },
+                bubbles: true
+            })
+        );
+
         this.remove();
     }
 }

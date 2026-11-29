@@ -35,6 +35,22 @@ export interface TextInputOptions {
     onChange?: (value: string) => void;
 }
 
+export interface TextareaOptions {
+    id?: string;
+    name?: string;
+    value?: string;
+    rows?: number;
+    size?: ControlSize;
+    readOnly?: boolean;
+    disabled?: boolean;
+    placeholder?: string;
+    color?: ColorValue;
+    ariaLabel?: string;
+    className?: string;
+    onInput?: (value: string) => void;
+    onChange?: (value: string) => void;
+}
+
 function configureBaseInput(
     inputElement: HTMLInputElement,
     type: 'number' | 'text',
@@ -107,4 +123,38 @@ export function createTextInput(options: TextInputOptions): HTMLInputElement {
         });
     }
     return inputElement;
+}
+
+export function createTextarea(options: TextareaOptions = {}): HTMLTextAreaElement {
+    const textareaElement = document.createElement('textarea');
+    const size = options.size ?? 'md';
+    textareaElement.id = options.id || `ui-textarea-${++inputSequence}`;
+    textareaElement.name = options.name || textareaElement.id;
+    textareaElement.rows = options.rows ?? 4;
+    textareaElement.value = options.value ?? '';
+    textareaElement.readOnly = Boolean(options.readOnly);
+    textareaElement.disabled = Boolean(options.disabled);
+    textareaElement.className = options.className
+        ? `ui-textarea ui-textarea--${size} ${options.className}`
+        : `ui-textarea ui-textarea--${size}`;
+
+    if (options.color) setElementColor(textareaElement, options.color);
+    if (options.placeholder) textareaElement.placeholder = options.placeholder;
+    if (options.ariaLabel) textareaElement.setAttribute('aria-label', options.ariaLabel);
+
+    if (options.onInput) {
+        textareaElement.addEventListener('input', (event: Event): void => {
+            if (event.target instanceof HTMLTextAreaElement) {
+                options.onInput!(event.target.value);
+            }
+        });
+    }
+    if (options.onChange) {
+        textareaElement.addEventListener('change', (event: Event): void => {
+            if (event.target instanceof HTMLTextAreaElement) {
+                options.onChange!(event.target.value);
+            }
+        });
+    }
+    return textareaElement;
 }

@@ -11,7 +11,9 @@ export interface NavigationItem {
 const DEFAULT_PAGE_ITEMS: readonly NavigationItem[] = [
     { id: 'home', type: 'page', label: 'SHADOW UNIVERSE', href: 'https://www.shadowuniverse.xyz', icon: 'icon-home', external: false },
     { id: 'wtf', type: 'page', label: 'UNIVERSE.wtf', href: 'https://www.universe.wtf', icon: 'image-universewtf', external: false },
-    { id: 'la', type: 'page', label: 'UNIVERSE.la', href: 'https://www.universe.la', icon: 'image-universela', external: false }
+    { id: 'la', type: 'page', label: 'UNIVERSE.la', href: 'https://www.universe.la', icon: 'image-universela', external: false },
+    { id: 'zmom', type: 'page', label: 'z.mom', href: 'https://z.mom', icon: 'icon-zmom', external: false },
+    { id: 'eight-axis', type: 'page', label: '8x.is', href: 'https://8x.is', icon: 'icon-8xis', external: false }
 ];
 
 const DEFAULT_APP_ITEMS: readonly NavigationItem[] = [
@@ -25,7 +27,7 @@ export class UiNavigationBar extends HTMLElement {
     private clockIntervalId?: number;
 
     static get observedAttributes(): string[] {
-        return ['active-tab', 'apps-config', 'active-app', 'notified-apps'];
+        return ['active-tab', 'pages-config', 'apps-config', 'active-app', 'notified-apps'];
     }
 
     connectedCallback(): void {
@@ -62,6 +64,21 @@ export class UiNavigationBar extends HTMLElement {
         this.clockIntervalId = window.setInterval(updateClock, 1000);
     }
 
+    private parseItemsAttribute(
+        attributeName: string,
+        fallback: readonly NavigationItem[]
+    ): readonly NavigationItem[] {
+        const rawJson = this.getAttribute(attributeName);
+        if (!rawJson) return fallback;
+        try {
+            const parsed = JSON.parse(rawJson) as unknown;
+            if (Array.isArray(parsed)) return parsed as NavigationItem[];
+        } catch (error) {
+            console.error(`ui-navigation-bar: Invalid JSON in ${attributeName} attribute`, error);
+        }
+        return fallback;
+    }
+
     private render(): void {
         const activeTab = this.getAttribute('active-tab') || 'home';
         const activeApp = this.getAttribute('active-app') || null;
@@ -72,16 +89,8 @@ export class UiNavigationBar extends HTMLElement {
                 .filter(Boolean)
         );
 
-        let appItems: readonly NavigationItem[] = DEFAULT_APP_ITEMS;
-        const customAppsJson = this.getAttribute('apps-config');
-        if (customAppsJson) {
-            try {
-                const parsed = JSON.parse(customAppsJson) as unknown;
-                if (Array.isArray(parsed)) appItems = parsed as NavigationItem[];
-            } catch (error) {
-                console.error('ui-navigation-bar: Invalid JSON in apps-config attribute', error);
-            }
-        }
+        const pageItems = this.parseItemsAttribute('pages-config', DEFAULT_PAGE_ITEMS);
+        const appItems = this.parseItemsAttribute('apps-config', DEFAULT_APP_ITEMS);
 
         const buildNavList = (
             items: readonly NavigationItem[],
@@ -129,7 +138,7 @@ export class UiNavigationBar extends HTMLElement {
 
         const pagesGroup = document.createElement('div');
         pagesGroup.className = 'ui-nav-group ui-nav-group--pages';
-        pagesGroup.appendChild(buildNavList(DEFAULT_PAGE_ITEMS, activeTab));
+        pagesGroup.appendChild(buildNavList(pageItems, activeTab));
 
         const appsGroup = document.createElement('div');
         appsGroup.className = 'ui-nav-group ui-nav-group--apps';
@@ -144,7 +153,6 @@ export class UiNavigationBar extends HTMLElement {
         appsGroup.appendChild(clockWrapper);
 
         navElement.append(pagesGroup, appsGroup);
-        this.innerHTML = '';
         this.replaceChildren(navElement);
     }
 }

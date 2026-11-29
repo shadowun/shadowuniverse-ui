@@ -321,6 +321,16 @@ ui-navigation-bar {
     border-top-color: var(--brand-la);
 }
 
+.ui-nav-item--zmom .ui-nav-link:hover,
+.ui-nav-item--zmom .ui-nav-link.is-active {
+    border-top-color: var(--brand-zmom);
+}
+
+.ui-nav-item--eight-axis .ui-nav-link:hover,
+.ui-nav-item--eight-axis .ui-nav-link.is-active {
+    border-top-color: var(--brand-8xis);
+}
+
 .ui-nav-group--apps .ui-nav-label {
     display: none;
 }
