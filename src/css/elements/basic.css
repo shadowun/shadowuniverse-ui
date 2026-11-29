@@ -41,7 +41,7 @@
     border-color: var(--ui-border-strong);
 }
 
-.ui-button[data-color]:hover:not(:disabled):not([aria-disabled="true"]) {
+.ui-button:where([data-color]):hover:not(:disabled):not([aria-disabled="true"]) {
     background: color-mix(in srgb, var(--ui-color) 16%, var(--ui-surface-input));
     border-color: var(--ui-color);
 }
@@ -64,7 +64,7 @@
     white-space: nowrap;
 }
 
-.ui-button--sm[data-color] {
+.ui-button--sm:where([data-color]) {
     background: color-mix(in srgb, var(--ui-color) 10%, var(--ui-surface-frame));
     color: var(--ui-color);
 }
