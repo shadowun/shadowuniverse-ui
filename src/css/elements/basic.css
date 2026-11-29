@@ -127,6 +127,12 @@
     color: var(--ui-text-emphasis);
 }
 
+.ui-button.is-active {
+    background: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 22%, var(--ui-surface-frame));
+    border-color: var(--ui-color, var(--ui-color-accent));
+    color: var(--ui-text-emphasis);
+}
+
 .ui-button--has-icon {
     gap: var(--ui-space-xs);
 }
@@ -338,7 +344,87 @@
     border-color: transparent;
 }
 
+@supports (appearance: base-select) {
 
+    .ui-select,
+    .ui-select::picker(select) {
+        appearance: base-select;
+    }
+
+    .ui-select,
+    .ui-select:hover,
+    .ui-select:focus {
+        background-image: none;
+    }
+
+    .ui-select {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ui-space-xs);
+        padding: 0 var(--ui-space-sm) 0 var(--ui-space-xs);
+    }
+
+    .ui-select::picker-icon {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 5px;
+        flex-shrink: 0;
+        background-image: var(--ui-select-chevron);
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        transition: transform var(--ui-transition-fast);
+    }
+
+    .ui-select:hover::picker-icon,
+    .ui-select:focus::picker-icon {
+        background-image: var(--ui-select-chevron-active);
+    }
+
+    .ui-select:open::picker-icon {
+        transform: rotate(180deg);
+    }
+
+    .ui-select::picker(select) {
+        background: var(--ui-surface-modal);
+        color: var(--ui-text-primary);
+        border: 1px solid var(--ui-border-subtle);
+        outline: 1px solid var(--ui-border-default);
+        border-radius: var(--ui-radius-sm);
+        padding: var(--ui-space-xs);
+        margin-top: var(--ui-space-2xs);
+        font-family: var(--ui-font-mono);
+        font-size: var(--ui-font-size-xs);
+        box-shadow: var(--ui-shadow-overlay);
+    }
+
+    .ui-select option {
+        background: transparent;
+        color: var(--ui-text-primary);
+        padding: var(--ui-space-xs) var(--ui-space-sm);
+        border-radius: var(--ui-radius-xs);
+        cursor: pointer;
+    }
+
+    .ui-select option:hover,
+    .ui-select option:focus {
+        background: var(--ui-surface-hover);
+        color: var(--ui-text-emphasis);
+    }
+
+    .ui-select option:checked {
+        background: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 22%, var(--ui-surface-frame));
+        color: var(--ui-text-emphasis);
+        font-weight: var(--ui-font-weight-bold);
+    }
+
+    .ui-select option::checkmark {
+        color: var(--ui-color, var(--ui-color-accent));
+        font-size: var(--ui-font-size-2xs);
+    }
+}
 
 /* --- Range & Checkbox --- */
 .ui-range {

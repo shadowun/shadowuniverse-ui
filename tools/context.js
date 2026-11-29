@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MAX_CHUNK_BYTES = 128 * 1024;
+const MAX_CHUNK_BYTES = 200 * 1024;
 const SKIP_DIRS = new Set(['build', 'dist', 'node_modules', '.wrangler', '.git', 'context']);
 
 const walk = (dir, extraPattern = null) => {
