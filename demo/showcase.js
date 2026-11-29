@@ -367,6 +367,7 @@ const timecodeDisplay = createSevenSegmentDisplay({
 const frequencyDisplay = createSevenSegmentDisplay({
     headerLeft: 'OSCILLATOR A',
     headerRight: 'LOCKED',
+    unit: 'KHZ',
     separator: 'dot',
     color: 'cyan',
     groups: [

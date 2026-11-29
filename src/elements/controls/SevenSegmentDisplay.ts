@@ -42,6 +42,7 @@ export interface SevenSegmentDisplayOptions {
     groups: readonly SevenSegmentGroupSpec[];
     values?: readonly number[];
     separator?: SegmentSeparator;
+    unit?: string;
     headerLeft?: string;
     headerRight?: string;
     color?: ColorValue;
@@ -142,8 +143,11 @@ export function createSevenSegmentDisplay(
         containerElement.appendChild(metaRow);
     }
 
+    const isCompactInline = separator === 'dot' || separator === 'none' || Boolean(options.unit);
     const gridElement = document.createElement('div');
-    gridElement.className = 'ui-seven-segment-grid';
+    gridElement.className = isCompactInline
+        ? 'ui-seven-segment-grid ui-seven-segment-grid--inline'
+        : 'ui-seven-segment-grid';
 
     const currentValues: number[] = new Array(options.groups.length).fill(0);
     const groupUpdaters: ((value: number) => void)[] = [];
@@ -209,6 +213,13 @@ export function createSevenSegmentDisplay(
 
         groupUpdaters.push(updateGroupDigits);
         updateGroupDigits(options.values?.[groupIndex] ?? 0);
+    }
+
+    if (options.unit) {
+        const inlineUnitElement = document.createElement('span');
+        inlineUnitElement.className = 'ui-seven-segment-inline-unit';
+        inlineUnitElement.textContent = options.unit;
+        gridElement.appendChild(inlineUnitElement);
     }
 
     containerElement.appendChild(gridElement);
