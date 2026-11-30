@@ -96,6 +96,7 @@ registerAllComponents();
 | `@shadowuniverse/ui/contracts` | Core TypeScript interfaces (`ElementHandle`, `ValueControl`, `BoundedValueControl`, `PaletteColor`, `ContextColor`) |
 | `@shadowuniverse/ui/elements` | All Tier 1–4 element factories & Web Component classes |
 | `@shadowuniverse/ui/interactions` | Headless pointer drag, marquee selection, 2D zoom/pan, frame throttles, Escape stack |
+| @shadowuniverse/ui/math | Zero-GC fast math, φ steps, step quantization, perceptual tapers, Catmull-Rom & keyframe splines |
 | `@shadowuniverse/ui/modulation` | Composable LFO / beat-division / range modulation controls |
 | `@shadowuniverse/ui/css` | Full `@layer`-scoped stylesheet (`dist/index.css`) |
 | `@shadowuniverse/ui/tokens` | Standalone `--ui-*` token variables (`dist/css/tokens.css`) |
@@ -121,13 +122,12 @@ registerAllComponents();
 
 ## Themes, Density & Accessibility
 
-Configure theme, density, and contrast globally on `<html>` (or scope density to individual containers):
+Configure theme, density, and contrast globally on `<html>` (or scope density to individual containers), or manage persistence and cross-window `storage` sync via `createThemeController` from `@shadowuniverse/ui/interactions`:
 
-* **Theme:** `data-theme="dark"` (default) | `data-theme="light"`
+* **Theme:** `data-theme="dark"` (default) | `data-theme="light"` *(or `mode: 'system'` via `createThemeController`)*
 * **Density:** `data-density="comfortable"` (default) | `data-density="compact"` | `data-density="touch"` *(automatically upgrades hit targets on `@media (pointer: coarse)` touch devices)*
 * **Contrast:** `data-contrast="normal"` | `data-contrast="high"` *(also honors `@media (prefers-contrast: more)` and `@media (prefers-reduced-motion: reduce)`)*
-
----
+* **Host Domain Colors:** Register app-specific semantic color tokens via `registerColorAliases` (`@shadowuniverse/ui/elements`) so `color` / `setElementColor` map directly onto `--ui-*` tokens.
 
 ## Development
 

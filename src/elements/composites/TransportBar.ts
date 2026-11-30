@@ -124,7 +124,7 @@ export function createTransportBar<TMode extends string | number = number>(
         const quantized = Math.round(rawPercentage * 5);
         if (!forceUpdate && quantized === lastQuantizedPercent) return;
         lastQuantizedPercent = quantized;
-        scrubberRange.element.valueAsNumber = clamped;
+        scrubberRange.setValue(clamped);
         const fillEnd = Math.max(trimStartPercentage, Math.min(trimEndPercentage, rawPercentage));
         scrubberRange.setFillPercentages(trimStartPercentage, fillEnd);
     };

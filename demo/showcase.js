@@ -60,7 +60,6 @@ import {
 
 registerAllComponents();
 
-const rootElement = document.documentElement;
 const globalToolbar = document.getElementById('global-toolbar');
 const alertsSlot = document.getElementById('alerts-slot');
 const tokensPanelContent = document.getElementById('tokens-panel-content');

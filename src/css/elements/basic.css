@@ -417,7 +417,7 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--ui-space-xs);
-        padding: 0 var(--ui-space-sm) 0 var(--ui-space-xs);
+        padding: 0 var(--ui-space-sm);
     }
 
     .ui-select::picker-icon {

@@ -103,6 +103,7 @@ export function createNumberInput(options: NumberInputOptions): HTMLInputElement
             if (liveMaximum !== undefined && !Number.isNaN(liveMaximum) && parsedValue > liveMaximum) {
                 parsedValue = liveMaximum;
             }
+            inputElement.value = parsedValue.toString();
             options.onChange!(parsedValue);
         });
     }
