@@ -51,6 +51,7 @@ import {
     createModulatorSelector,
     createModulationDrawer,
     // Interactions
+    createThemeController,
     attachPointerDrag,
     attachMarqueeSelection,
     attachViewportZoomPan,

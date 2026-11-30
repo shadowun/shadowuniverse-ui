@@ -406,8 +406,9 @@
     }
 
     .ui-select,
-    .ui-select:hover,
-    .ui-select:focus {
+    .ui-select:hover:not(:disabled),
+    .ui-select:focus,
+    .ui-select:focus-visible {
         background-image: none;
     }
 
@@ -425,16 +426,22 @@
         width: 9px;
         height: 5px;
         flex-shrink: 0;
-        background-image: var(--ui-select-chevron);
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: contain;
-        transition: transform var(--ui-transition-fast);
+        background-color: var(--ui-text-muted);
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpolygon fill='black' points='1,1 9,1 5,5.5'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpolygon fill='black' points='1,1 9,1 5,5.5'/%3E%3C/svg%3E");
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        transition: transform var(--ui-transition-fast), background-color var(--ui-transition-fast);
     }
 
-    .ui-select:hover::picker-icon,
-    .ui-select:focus::picker-icon {
-        background-image: var(--ui-select-chevron-active);
+    .ui-select:hover:not(:disabled)::picker-icon,
+    .ui-select:focus::picker-icon,
+    .ui-select:open::picker-icon {
+        background-color: var(--ui-color, var(--ui-text-emphasis));
     }
 
     .ui-select:open::picker-icon {
