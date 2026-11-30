@@ -62,6 +62,11 @@
     background: color-mix(in srgb, var(--ui-color) 20%, var(--ui-surface-modal));
 }
 
+.ui-alert .ui-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 /* --- Modal --- */
 .ui-modal-backdrop {
     position: fixed;
