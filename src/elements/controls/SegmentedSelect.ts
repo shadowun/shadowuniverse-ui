@@ -3,6 +3,7 @@ import type { ColorValue, ValueControl } from '../../contracts.ts';
 import { setElementColor } from '../basic/ColorSwatch.ts';
 import { createSelect, setSelectValue } from '../basic/Select.ts';
 import { createTabGroup, type TabGroupHandle } from './TabGroup.ts';
+import { hasCommandModifier, isFineStepModifier } from '../../interactions/Modifiers.ts'
 
 export interface SegmentedSelectItem<TValue extends number | string = number> {
     label: string;
@@ -145,7 +146,7 @@ export function createSegmentedSelect<TValue extends number | string = number>(
 
     const handleWheel = (event: WheelEvent): void => {
         if (isDisabled) return;
-        if (!event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) return;
+        if (!isFineStepModifier(event) && !hasCommandModifier(event)) return;
         event.preventDefault();
         commitIndex(currentIndex + (event.deltaY > 0 ? 1 : -1), true);
     };

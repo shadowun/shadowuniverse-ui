@@ -1,9 +1,17 @@
 // src/elements/basic/Range.ts
-import type { BoundedValueControl, ColorValue, ValueControl } from '../../contracts.ts';
+import type { BoundedValueControl, ColorValue, ControlTaper, ValueControl } from '../../contracts.ts';
 import { attachPointerDrag } from '../../interactions/PointerDrag.ts';
+import { clampNumber } from '../../math/FastMath.ts';
+import { quantizeToStep } from '../../math/StepMath.ts';
+import {
+    LINEAR_TAPER,
+    taperedNormalizedToValue,
+    valueToTaperedNormalized
+} from '../../math/TaperMath.ts';
 import { setElementColor } from './ColorSwatch.ts';
 
 let rangeSequence = 0;
+const TAPER_RESOLUTION_STEP = '0.0005';
 
 export interface RangeOptions {
     id?: string;
@@ -12,6 +20,7 @@ export interface RangeOptions {
     maximum: number;
     step?: number;
     value: number;
+    taper?: ControlTaper;
     disabled?: boolean;
     fill?: boolean;
     color?: ColorValue;
@@ -23,12 +32,15 @@ export interface RangeOptions {
 }
 
 export interface RangeHandle extends BoundedValueControl<HTMLInputElement> {
+    setTaper(taper?: ControlTaper): void;
     setFillPercentages(startPercentage: number, endPercentage: number): void;
 }
 
 export function createRange(options: RangeOptions): RangeHandle {
     let currentMinimum = options.minimum;
     let currentMaximum = options.maximum;
+    let currentStep = options.step ?? 1;
+    let currentTaper: ControlTaper = options.taper ?? LINEAR_TAPER;
 
     const inputElement = document.createElement('input');
     inputElement.type = 'range';
@@ -39,50 +51,108 @@ export function createRange(options: RangeOptions): RangeHandle {
     if (options.fill) classes.push('ui-fill');
     if (options.className) classes.push(options.className);
     inputElement.className = classes.join(' ');
-
-    inputElement.min = currentMinimum.toString();
-    inputElement.max = currentMaximum.toString();
-    inputElement.step = (options.step ?? 1).toString();
-    inputElement.value = options.value.toString();
     inputElement.disabled = Boolean(options.disabled);
 
     if (options.color) setElementColor(inputElement, options.color);
     if (options.title) inputElement.title = options.title;
     if (options.ariaLabel) inputElement.setAttribute('aria-label', options.ariaLabel);
 
-    const readNumericValue = (): number => {
-        const value = inputElement.valueAsNumber;
-        return Number.isNaN(value) ? currentMinimum : value;
+    const isNonLinear = (): boolean => currentTaper.kind !== 'linear';
+
+    const configureInputAttributes = (): void => {
+        if (isNonLinear()) {
+            inputElement.min = '0';
+            inputElement.max = '1';
+            inputElement.step = TAPER_RESOLUTION_STEP;
+        } else {
+            inputElement.min = currentMinimum.toString();
+            inputElement.max = currentMaximum.toString();
+            inputElement.step = currentStep.toString();
+        }
+        inputElement.setAttribute('aria-valuemin', currentMinimum.toString());
+        inputElement.setAttribute('aria-valuemax', currentMaximum.toString());
     };
 
-    const applyFill = (value: number): void => {
+    const writeDomainValueToInput = (domainValue: number): number => {
+        const clamped = clampNumber(domainValue, currentMinimum, currentMaximum);
+        if (isNonLinear()) {
+            const normalized = valueToTaperedNormalized(
+                clamped,
+                currentMinimum,
+                currentMaximum,
+                currentTaper
+            );
+            inputElement.value = normalized.toFixed(4);
+        } else {
+            inputElement.value = clamped.toString();
+        }
+        inputElement.setAttribute('aria-valuenow', clamped.toString());
+        return clamped;
+    };
+
+    const readDomainValue = (): number => {
+        const rawNumber = inputElement.valueAsNumber;
+        if (Number.isNaN(rawNumber)) return currentMinimum;
+        if (!isNonLinear()) return rawNumber;
+
+        const mapped = taperedNormalizedToValue(
+            rawNumber,
+            currentMinimum,
+            currentMaximum,
+            currentTaper
+        );
+        return options.step !== undefined
+            ? quantizeToStep(mapped, currentMinimum, currentMaximum, currentStep)
+            : mapped;
+    };
+
+    const applyFill = (domainValue: number): void => {
         const span = currentMaximum - currentMinimum;
         if (span <= 0) return;
-        const rawPercentage = ((value - currentMinimum) / span) * 100;
-        const clampedPercentage = rawPercentage < 0 ? 0 : (rawPercentage > 100 ? 100 : rawPercentage);
+        const clampedPercentage = valueToTaperedNormalized(
+            domainValue,
+            currentMinimum,
+            currentMaximum,
+            currentTaper
+        ) * 100;
 
         if (currentMinimum < 0 && currentMaximum > 0) {
-            const zeroPercentage = ((0 - currentMinimum) / span) * 100;
-            inputElement.style.setProperty('--fill-start', `${Math.min(zeroPercentage, clampedPercentage).toFixed(1)}%`);
-            inputElement.style.setProperty('--fill-end', `${Math.max(zeroPercentage, clampedPercentage).toFixed(1)}%`);
+            const zeroPercentage = valueToTaperedNormalized(
+                0,
+                currentMinimum,
+                currentMaximum,
+                currentTaper
+            ) * 100;
+            inputElement.style.setProperty(
+                '--fill-start',
+                `${Math.min(zeroPercentage, clampedPercentage).toFixed(1)}%`
+            );
+            inputElement.style.setProperty(
+                '--fill-end',
+                `${Math.max(zeroPercentage, clampedPercentage).toFixed(1)}%`
+            );
         } else {
             inputElement.style.setProperty('--fill-start', '0%');
             inputElement.style.setProperty('--fill-end', `${clampedPercentage.toFixed(1)}%`);
         }
     };
 
-    applyFill(options.value);
+    configureInputAttributes();
+    const initialClamped = writeDomainValueToInput(options.value);
+    applyFill(initialClamped);
 
     const handleInput = (): void => {
-        const value = inputElement.valueAsNumber;
-        if (Number.isNaN(value)) return;
-        applyFill(value);
-        options.onInput?.(value);
+        if (Number.isNaN(inputElement.valueAsNumber)) return;
+        const domainValue = readDomainValue();
+        inputElement.setAttribute('aria-valuenow', domainValue.toString());
+        applyFill(domainValue);
+        options.onInput?.(domainValue);
     };
 
     const handleChange = (): void => {
-        const value = inputElement.valueAsNumber;
-        if (!Number.isNaN(value)) options.onChange?.(value);
+        if (!Number.isNaN(inputElement.valueAsNumber)) {
+            options.onChange?.(readDomainValue());
+        }
     };
 
     inputElement.addEventListener('input', handleInput);
@@ -90,19 +160,29 @@ export function createRange(options: RangeOptions): RangeHandle {
 
     return {
         element: inputElement,
-        getValue: readNumericValue,
+        getValue: readDomainValue,
         setValue: (value: number): void => {
-            const clamped = value < currentMinimum ? currentMinimum : (value > currentMaximum ? currentMaximum : value);
-            inputElement.value = clamped.toString();
+            const clamped = writeDomainValueToInput(value);
             applyFill(clamped);
         },
-        getBounds: () => ({ minimum: currentMinimum, maximum: currentMaximum }),
+        getBounds: (): { readonly minimum: number; readonly maximum: number } => ({
+            minimum: currentMinimum,
+            maximum: currentMaximum
+        }),
         setBounds: (minimum: number, maximum: number): void => {
+            const previousValue = readDomainValue();
             currentMinimum = minimum;
             currentMaximum = maximum;
-            inputElement.min = currentMinimum.toString();
-            inputElement.max = currentMaximum.toString();
-            applyFill(readNumericValue());
+            configureInputAttributes();
+            const clamped = writeDomainValueToInput(previousValue);
+            applyFill(clamped);
+        },
+        setTaper: (taper?: ControlTaper): void => {
+            const previousValue = readDomainValue();
+            currentTaper = taper ?? LINEAR_TAPER;
+            configureInputAttributes();
+            const clamped = writeDomainValueToInput(previousValue);
+            applyFill(clamped);
         },
         setFillPercentages: (startPercentage: number, endPercentage: number): void => {
             inputElement.style.setProperty('--fill-start', `${startPercentage.toFixed(1)}%`);
@@ -139,10 +219,10 @@ export function createDualRange(
     options: DualRangeOptions = {}
 ): ValueControl<DualRangeValue, HTMLDivElement> {
     const color = options.color ?? 'info';
-    const minimumSpan = Math.max(0.005, Math.min(0.5, options.minimumSpan ?? 0.02));
+    const minimumSpan = clampNumber(options.minimumSpan ?? 0.02, 0.005, 0.5);
 
-    let currentStart = Math.max(0.0, Math.min(1.0 - minimumSpan, options.start ?? 0.0));
-    let currentEnd = Math.max(currentStart + minimumSpan, Math.min(1.0, options.end ?? 1.0));
+    let currentStart = clampNumber(options.start ?? 0.0, 0.0, 1.0 - minimumSpan);
+    let currentEnd = clampNumber(options.end ?? 1.0, currentStart + minimumSpan, 1.0);
     let isDisabled = Boolean(options.disabled);
 
     const trackElement = document.createElement('div');
@@ -171,8 +251,8 @@ export function createDualRange(
     };
 
     const commitWindow = (nextStart: number, nextEnd: number, shouldEmit: boolean): void => {
-        const clampedStart = Math.max(0.0, Math.min(1.0 - minimumSpan, nextStart));
-        const clampedEnd = Math.max(clampedStart + minimumSpan, Math.min(1.0, nextEnd));
+        const clampedStart = clampNumber(nextStart, 0.0, 1.0 - minimumSpan);
+        const clampedEnd = clampNumber(nextEnd, clampedStart + minimumSpan, 1.0);
 
         if (Math.abs(clampedStart - currentStart) < 1e-5 && Math.abs(clampedEnd - currentEnd) < 1e-5) {
             if (!shouldEmit) renderVisualWindow();
@@ -204,7 +284,7 @@ export function createDualRange(
         onMove: (event: PointerEvent): void => {
             if (!activeTrackBounds || activeTrackBounds.width <= 0) return;
             const deltaNormalized = (event.clientX - dragOriginX) / activeTrackBounds.width;
-            commitWindow(Math.max(0.0, Math.min(originEnd - minimumSpan, originStart + deltaNormalized)), originEnd, true);
+            commitWindow(clampNumber(originStart + deltaNormalized, 0.0, originEnd - minimumSpan), originEnd, true);
         },
         onEnd: (): void => {
             activeTrackBounds = null;
@@ -224,7 +304,7 @@ export function createDualRange(
         onMove: (event: PointerEvent): void => {
             if (!activeTrackBounds || activeTrackBounds.width <= 0) return;
             const deltaNormalized = (event.clientX - dragOriginX) / activeTrackBounds.width;
-            commitWindow(originStart, Math.max(originStart + minimumSpan, Math.min(1.0, originEnd + deltaNormalized)), true);
+            commitWindow(originStart, clampNumber(originEnd + deltaNormalized, originStart + minimumSpan, 1.0), true);
         },
         onEnd: (): void => {
             activeTrackBounds = null;
@@ -246,7 +326,7 @@ export function createDualRange(
             if (!activeTrackBounds || activeTrackBounds.width <= 0) return;
             const deltaNormalized = (event.clientX - dragOriginX) / activeTrackBounds.width;
             const span = originEnd - originStart;
-            const nextStart = Math.max(0.0, Math.min(1.0 - span, originStart + deltaNormalized));
+            const nextStart = clampNumber(originStart + deltaNormalized, 0.0, 1.0 - span);
             commitWindow(nextStart, nextStart + span, true);
         },
         onEnd: (): void => {

@@ -3,7 +3,7 @@
 node_modules/
 README.md
 LICENSE.md
-.clinerules
+AGENTS.md
 tsconfig.json
 package.json
 package-lock.json

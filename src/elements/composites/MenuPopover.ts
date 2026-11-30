@@ -4,6 +4,8 @@ import { registerEscapeHandler } from '../../interactions/EscapeStack.ts';
 import { attachPointerAbortListener } from '../../interactions/PointerSession.ts';
 import { createButton, type ButtonVariant } from '../basic/Button.ts';
 import type { IconName } from '../basic/Icon.ts';
+import { ESCAPE_PRIORITY } from '../../contracts.ts';
+import { clampNumber } from '../../math/FastMath.ts';
 
 let activePopoverCloser: (() => void) | null = null;
 let popoverSequence = 0;
@@ -95,7 +97,7 @@ export function createMenuPopover(
         document.body.appendChild(menuElement);
 
         unregisterEscape?.();
-        unregisterEscape = registerEscapeHandler(popoverId, 50, (): boolean => {
+        unregisterEscape = registerEscapeHandler(popoverId, ESCAPE_PRIORITY.POPOVER, (): boolean => {
             if (!isMenuOpen) return false;
             closeMenu(true);
             return true;
@@ -109,7 +111,7 @@ export function createMenuPopover(
         const menuHeight = menuElement.offsetHeight || (config.items.length * 30 + 8);
 
         let left = triggerBounds.right - menuWidth;
-        left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, left));
+        left = clampNumber(left, 8, window.innerWidth - menuWidth - 8);
 
         let top = triggerBounds.bottom + 4;
         if (top + menuHeight > window.innerHeight - 8) {

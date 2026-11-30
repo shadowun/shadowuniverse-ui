@@ -75,30 +75,35 @@ const spawnAlert = (message, severity = 'info') => {
 };
 
 // --- Global Theme / Density / Contrast Switchers ---
+const themeController = createThemeController({ persist: true });
+const initialThemeState = themeController.getState();
+
 globalToolbar.append(
     createTabGroup({
-        value: 'dark',
+        value: initialThemeState.theme,
         size: 'sm',
         tabs: [
             { id: 'dark', label: 'DARK' },
-            { id: 'light', label: 'LIGHT' }
+            { id: 'light', label: 'LIGHT' },
+            { id: 'system', label: 'AUTO' }
         ],
-        onChange: (theme) => { rootElement.dataset.theme = theme; }
+        onChange: (theme) => themeController.setTheme(theme)
     }).element,
     createTabGroup({
-        value: 'comfortable',
+        value: initialThemeState.density,
         size: 'sm',
         tabs: [
             { id: 'compact', label: 'COMPACT' },
             { id: 'comfortable', label: 'COMFORTABLE' },
             { id: 'touch', label: 'TOUCH' }
         ],
-        onChange: (density) => { rootElement.dataset.density = density; }
+        onChange: (density) => themeController.setDensity(density)
     }).element,
     createSwitch({
         label: 'High Contrast',
+        checked: initialThemeState.contrast === 'high',
         variant: 'pill',
-        onChange: (enabled) => { rootElement.dataset.contrast = enabled ? 'high' : 'normal'; }
+        onChange: (enabled) => themeController.setContrast(enabled ? 'high' : 'normal')
     }).element,
     createButton({
         label: 'RESET COOKIE BANNER',
@@ -321,6 +326,28 @@ const dropdownSegmented = createSegmentedSelect({
     ]
 });
 
+const logCutoffSlider = createSlider({
+    label: 'Filter Cutoff (Log Hz Taper)',
+    minimum: 20,
+    maximum: 20000,
+    step: 1,
+    value: 1000,
+    defaultValue: 1000,
+    taper: { kind: 'logarithmic' },
+    color: 'cyan'
+});
+
+const decibelFaderSlider = createSlider({
+    label: 'Channel Gain (-60dB Audio Taper)',
+    minimum: 0,
+    maximum: 1,
+    step: 0.01,
+    value: 0.75,
+    defaultValue: 0.75,
+    taper: { kind: 'decibel', minimumDecibels: 60 },
+    color: 'positive'
+});
+
 const resolutionPair = createDimensionPair({
     label: 'Output Resolution Mode',
     width: 1920,
@@ -340,6 +367,8 @@ controlsPanel.contentElement.append(
     pillSwitch.element,
     inlineSegmented.element,
     dropdownSegmented.element,
+    logCutoffSlider.element,
+    decibelFaderSlider.element,
     resolutionPair.element
 );
 grid.appendChild(controlsPanel.element);

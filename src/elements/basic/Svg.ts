@@ -1,5 +1,6 @@
 // src/elements/basic/Svg.ts
 import type { Bounds2D } from '../../interactions/PointerMath.ts';
+import { POINTER_BUTTON } from '../../contracts.ts';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
@@ -175,7 +176,7 @@ export function appendSvgPolygonMidpoints(options: SvgPolygonMidpointsOptions): 
                 },
                 style: { cursor },
                 onPointerDown: (event: PointerEvent): void => {
-                    if (event.button !== 0 || event.altKey) return;
+                    if (event.button !== POINTER_BUTTON.PRIMARY || event.altKey) return;
                     onInsertMidpoint(event, index, midU, midV);
                 }
             })

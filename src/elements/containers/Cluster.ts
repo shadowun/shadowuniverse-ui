@@ -1,5 +1,5 @@
 // src/elements/containers/Cluster.ts
-export type ClusterGap = '2xs' | 'xs' | 'sm' | 'md' | 'lg';
+export type ClusterGap = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ClusterOptions {
     gap?: ClusterGap;

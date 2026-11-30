@@ -1,4 +1,4 @@
-// src/interactions/SplineMath.ts
+// src/math/SplineMath.ts
 import { clampNumber } from './FastMath.ts';
 
 export const CURVE_INTERPOLATION = {

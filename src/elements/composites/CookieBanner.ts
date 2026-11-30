@@ -1,5 +1,6 @@
 // src/elements/composites/CookieBanner.ts
 import { createActionRow } from '../containers/ActionRow.ts';
+import { UI_EVENTS } from '../../contracts.ts';
 
 const DEFAULT_CONSENT_KEY = 'cookie_consent';
 
@@ -72,7 +73,7 @@ export class UiCookieBanner extends HTMLElement {
         }
 
         this.dispatchEvent(
-            new CustomEvent('ui-consent-change', {
+            new CustomEvent(UI_EVENTS.CONSENT_CHANGE, {
                 detail: { decision, storageKey },
                 bubbles: true
             })

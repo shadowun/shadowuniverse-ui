@@ -1,4 +1,5 @@
 // src/interactions/PointerDrag.ts
+import { POINTER_BUTTON } from '../contracts.ts';
 import { attachPointerAbortListener } from './PointerSession.ts';
 
 export interface PointerDragSessionOptions {
@@ -98,7 +99,7 @@ export function startPointerDragSession(options: PointerDragSessionOptions): () 
 }
 
 export function attachPointerDrag(target: Element, options: AttachPointerDragOptions): () => void {
-    const allowedButton = options.button ?? 0;
+    const allowedButton = options.button ?? POINTER_BUTTON.PRIMARY;
     let cancelCurrentSession: (() => void) | null = null;
 
     const handlePointerDown = (rawEvent: Event): void => {

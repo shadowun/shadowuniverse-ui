@@ -1,41 +1,42 @@
 // src/interactions/FrameThrottle.ts
+import { scheduleFrameWrite } from './FrameScheduler.ts';
 
-export function createFrameThrottle<TArguments extends unknown[]>(
-    callback: (...args: TArguments) => void
-): (...args: TArguments) => void {
-    let pendingFrameId: number | null = null;
-    let latestArguments: TArguments | null = null;
+export function createVoidFrameThrottle(callback: () => void): () => void {
+    return (): void => {
+        scheduleFrameWrite(callback);
+    };
+}
 
-    return (...args: TArguments): void => {
-        latestArguments = args;
-        if (pendingFrameId !== null) return;
+export function createFrameThrottle<TParameters extends unknown[]>(
+    callback: (...parameters: TParameters) => void
+): (...parameters: TParameters) => void {
+    let latestParameters: TParameters | null = null;
 
-        pendingFrameId = requestAnimationFrame((): void => {
-            pendingFrameId = null;
-            if (latestArguments !== null) {
-                const captured = latestArguments;
-                latestArguments = null;
-                callback(...captured);
-            }
-        });
+    const flush = (): void => {
+        if (latestParameters !== null) {
+            const captured = latestParameters;
+            latestParameters = null;
+            callback(...captured);
+        }
+    };
+
+    return (...parameters: TParameters): void => {
+        latestParameters = parameters;
+        scheduleFrameWrite(flush);
     };
 }
 
 export function createNumberFrameThrottle(
     callback: (value: number) => void
 ): (value: number) => void {
-    let pendingFrameId: number | null = null;
     let latestValue = 0;
 
     const flush = (): void => {
-        pendingFrameId = null;
         callback(latestValue);
     };
 
     return (value: number): void => {
         latestValue = value;
-        if (pendingFrameId === null) {
-            pendingFrameId = requestAnimationFrame(flush);
-        }
+        scheduleFrameWrite(flush);
     };
 }

@@ -3,6 +3,8 @@ import type { ElementHandle } from '../contracts.ts';
 import { createButton } from '../elements/basic/Button.ts';
 import { createDualRange, type DualRangeValue } from '../elements/basic/Range.ts';
 import { createTabGroup } from '../elements/controls/TabGroup.ts';
+import { clampNumber } from '../math/FastMath.ts';
+import { formatStepValue, quantizeToStep } from '../math/StepMath.ts';
 import type { ModulatorState } from './ModulatorSelector.ts';
 
 export interface BeatDivision {
@@ -35,7 +37,12 @@ export interface ModulationDrawerOptions {
     linearWaveValue?: number;
     maximumSpeed?: number;
     divisions?: readonly BeatDivision[];
-    onSliderConfigChange: (value: number, minimum: number, maximum: number) => void;
+    onSliderConfigChange: (
+        value: number,
+        minimum: number,
+        maximum: number,
+        isSpeedMode: boolean
+    ) => void;
     onValueChange: (value: number) => void;
     onModulatorChange: (state: ModulatorState) => void;
     onBoundsChange: (minimum: number, maximum: number) => void;
@@ -60,8 +67,16 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
     const fullSpan = Math.max(1e-6, parameterMaximum - parameterMinimum);
 
     let isInverted = options.initialMinimumBound > options.initialMaximumBound;
-    let lowerBound = Math.max(parameterMinimum, Math.min(parameterMaximum, Math.min(options.initialMinimumBound, options.initialMaximumBound)));
-    let upperBound = Math.max(lowerBound, Math.min(parameterMaximum, Math.max(options.initialMinimumBound, options.initialMaximumBound)));
+    let lowerBound = clampNumber(
+        Math.min(options.initialMinimumBound, options.initialMaximumBound),
+        parameterMinimum,
+        parameterMaximum
+    );
+    let upperBound = clampNumber(
+        Math.max(options.initialMinimumBound, options.initialMaximumBound),
+        lowerBound,
+        parameterMaximum
+    );
 
     let currentClock = initialModulator.clock;
     let currentWave = initialModulator.wave;
@@ -72,14 +87,12 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
 
     let cachedStaticValue = currentClock === offClockValue
         ? initialValue
-        : Math.max(parameterMinimum, Math.min(parameterMaximum, (lowerBound + upperBound) * 0.5));
+        : clampNumber((lowerBound + upperBound) * 0.5, parameterMinimum, parameterMaximum);
     let cachedSpeedValue = currentClock !== offClockValue
-        ? Math.max(speedMinimum, Math.min(speedMaximum, initialValue))
+        ? clampNumber(initialValue, speedMinimum, speedMaximum)
         : 1.0;
 
-    const decimalPlaces = parameterStep >= 1 ? 0 : (parameterStep < 0.01 ? 3 : 2);
-    const formatBound = (value: number): string =>
-        decimalPlaces === 0 ? Math.round(value).toString() : value.toFixed(decimalPlaces);
+    const formatBound = (value: number): string => formatStepValue(value, parameterStep);
 
     const findMatchingBeatTab = (speedValue: number): string | null => {
         const absoluteSpeed = Math.abs(speedValue);
@@ -89,14 +102,6 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
             }
         }
         return null;
-    };
-
-    const snapToStep = (rawValue: number): number => {
-        if (parameterStep > 0) {
-            const snapped = parameterMinimum + Math.round((rawValue - parameterMinimum) / parameterStep) * parameterStep;
-            return Math.max(parameterMinimum, Math.min(parameterMaximum, snapped));
-        }
-        return Math.max(parameterMinimum, Math.min(parameterMaximum, rawValue));
     };
 
     const emitEffectiveBounds = (): void => {
@@ -123,7 +128,7 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
             if (Number.isNaN(multiplier)) return;
             const sign = (cyclic && cachedSpeedValue < 0) ? -1.0 : 1.0;
             cachedSpeedValue = multiplier * sign;
-            options.onSliderConfigChange(cachedSpeedValue, speedMinimum, speedMaximum);
+            options.onSliderConfigChange(cachedSpeedValue, speedMinimum, speedMaximum, true);
             options.onValueChange(cachedSpeedValue);
             beatTabs.setValue(tabId);
         }
@@ -166,17 +171,27 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
         }
     });
 
-    const initialStartNorm = Math.max(0.0, Math.min(0.98, (lowerBound - parameterMinimum) / fullSpan));
-    const initialEndNorm = Math.max(initialStartNorm + 0.02, Math.min(1.0, (upperBound - parameterMinimum) / fullSpan));
+    const initialStartNormalized = clampNumber((lowerBound - parameterMinimum) / fullSpan, 0.0, 0.98);
+    const initialEndNormalized = clampNumber((upperBound - parameterMinimum) / fullSpan, initialStartNormalized + 0.02, 1.0);
 
     const rangeWindow = createDualRange({
         color: 'accent',
-        start: initialStartNorm,
-        end: initialEndNorm,
+        start: initialStartNormalized,
+        end: initialEndNormalized,
         minimumSpan: 0.01,
         onChange: (nextWindow: DualRangeValue): void => {
-            lowerBound = snapToStep(parameterMinimum + nextWindow.start * fullSpan);
-            upperBound = snapToStep(parameterMinimum + nextWindow.end * fullSpan);
+            lowerBound = quantizeToStep(
+                parameterMinimum + nextWindow.start * fullSpan,
+                parameterMinimum,
+                parameterMaximum,
+                parameterStep
+            );
+            upperBound = quantizeToStep(
+                parameterMinimum + nextWindow.end * fullSpan,
+                parameterMinimum,
+                parameterMaximum,
+                parameterStep
+            );
             if (upperBound < lowerBound) upperBound = lowerBound;
             updateReadoutText();
             emitEffectiveBounds();
@@ -216,12 +231,12 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
         if (!isInitialMount) {
             options.onModulatorChange(nextState);
             if (!wasClockActive && isClockActive) {
-                cachedSpeedValue = Math.max(speedMinimum, Math.min(speedMaximum, cachedSpeedValue));
-                options.onSliderConfigChange(cachedSpeedValue, speedMinimum, speedMaximum);
+                cachedSpeedValue = clampNumber(cachedSpeedValue, speedMinimum, speedMaximum);
+                options.onSliderConfigChange(cachedSpeedValue, speedMinimum, speedMaximum, true);
                 options.onValueChange(cachedSpeedValue);
             } else if (wasClockActive && !isClockActive) {
-                cachedStaticValue = Math.max(parameterMinimum, Math.min(parameterMaximum, cachedStaticValue));
-                options.onSliderConfigChange(cachedStaticValue, parameterMinimum, parameterMaximum);
+                cachedStaticValue = clampNumber(cachedStaticValue, parameterMinimum, parameterMaximum);
+                options.onSliderConfigChange(cachedStaticValue, parameterMinimum, parameterMaximum, false);
                 options.onValueChange(cachedStaticValue);
             }
         }

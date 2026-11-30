@@ -3,6 +3,7 @@ import type { ColorValue, ControlSize } from '../../contracts.ts';
 import { attachPointerAbortListener } from '../../interactions/PointerSession.ts';
 import { getElementColor, setElementColor } from './ColorSwatch.ts';
 import { createIcon, type IconName } from './Icon.ts';
+import { POINTER_BUTTON } from '../../contracts.ts';
 
 export type ButtonVariant = 'default' | 'primary' | 'accent' | 'danger' | 'ghost';
 
@@ -84,7 +85,7 @@ export function createButton(options: ButtonOptions = {}): HTMLButtonElement {
         };
 
         buttonElement.addEventListener('pointerdown', (event: PointerEvent): void => {
-            if (event.button === 0) startPress();
+            if (event.button === POINTER_BUTTON.PRIMARY) startPress();
         });
         buttonElement.addEventListener('pointerup', finishPress);
         buttonElement.addEventListener('pointerleave', finishPress);

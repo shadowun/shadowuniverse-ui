@@ -1,6 +1,14 @@
 // src/elements/controls/NumberStepper.ts
-import type { BoundedValueControl, ColorValue, ControlSize } from '../../contracts.ts';
+import {
+    POINTER_BUTTON,
+    STEPPER_TIMING,
+    type BoundedValueControl,
+    type ColorValue,
+    type ControlSize
+} from '../../contracts.ts';
+import { resolveStepMultiplier } from '../../interactions/Modifiers.ts';
 import { attachPointerAbortListener } from '../../interactions/PointerSession.ts';
+import { formatStepValue, quantizeToStep } from '../../math/StepMath.ts';
 import { setElementColor } from '../basic/ColorSwatch.ts';
 import { createNumberInput } from '../basic/Input.ts';
 import { createSvgNode } from '../basic/Svg.ts';
@@ -24,13 +32,6 @@ export interface NumberStepperOptions {
 
 export interface NumberStepperHandle extends BoundedValueControl<HTMLDivElement> {
     readonly inputElement: HTMLInputElement;
-}
-
-function computeStepPrecision(step: number): number {
-    if (!Number.isFinite(step) || step <= 0 || Number.isInteger(step)) return 0;
-    const text = step.toString();
-    const decimalIndex = text.indexOf('.');
-    return decimalIndex >= 0 ? Math.min(4, text.length - decimalIndex - 1) : 0;
 }
 
 export function createNumberStepper(options: NumberStepperOptions): NumberStepperHandle {
@@ -63,29 +64,23 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
         }
     });
 
-    const formatForStep = (rawValue: number, activeStep: number): string => {
-        const decimals = computeStepPrecision(activeStep);
-        return decimals > 0 ? rawValue.toFixed(decimals) : Math.round(rawValue).toString();
-    };
-
-    const applyDeltaStep = (direction: 1 | -1, isFine: boolean, isCoarse: boolean): void => {
+    const applyDeltaStep = (direction: 1 | -1, multiplier: number): void => {
         if (inputElement.disabled) return;
         const baseStep = parseFloat(inputElement.step) || options.step || 1;
-        const multiplier = isFine ? 0.1 : (isCoarse ? 10 : 1);
+        const effectiveStep = baseStep * multiplier;
         const parsedCurrent = parseFloat(inputElement.value);
         const safeCurrent = Number.isNaN(parsedCurrent) ? currentValue : parsedCurrent;
 
-        let nextValue = safeCurrent + (baseStep * multiplier * direction);
-        if (Number.isFinite(currentMinimum) && nextValue < currentMinimum) nextValue = currentMinimum;
-        if (Number.isFinite(currentMaximum) && nextValue > currentMaximum) nextValue = currentMaximum;
+        const quantizedValue = quantizeToStep(
+            safeCurrent + effectiveStep * direction,
+            currentMinimum,
+            currentMaximum,
+            effectiveStep
+        );
 
-        const effectiveStep = baseStep * multiplier;
-        const decimals = computeStepPrecision(effectiveStep);
-        const roundedValue = decimals > 0 ? parseFloat(nextValue.toFixed(decimals)) : Math.round(nextValue);
-
-        currentValue = roundedValue;
-        inputElement.value = formatForStep(roundedValue, effectiveStep);
-        options.onChange?.(roundedValue);
+        currentValue = quantizedValue;
+        inputElement.value = formatStepValue(quantizedValue, effectiveStep);
+        options.onChange?.(quantizedValue);
     };
 
     const railElement = document.createElement('div');
@@ -140,14 +135,13 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
         };
 
         const handlePointerDown = (event: PointerEvent): void => {
-            if (event.button !== 0 || stepButton.disabled) return;
+            if (event.button !== POINTER_BUTTON.PRIMARY || stepButton.disabled) return;
             event.preventDefault();
             event.stopPropagation();
 
-            const isFine = event.shiftKey;
-            const isCoarse = event.altKey || event.ctrlKey || event.metaKey;
+            const multiplier = resolveStepMultiplier(event);
             stopRepeating();
-            applyDeltaStep(direction, isFine, isCoarse);
+            applyDeltaStep(direction, multiplier);
             detachAbort = attachPointerAbortListener(stopRepeating);
 
             holdTimeoutId = setTimeout((): void => {
@@ -156,9 +150,9 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
                         stopRepeating();
                         return;
                     }
-                    applyDeltaStep(direction, isFine, isCoarse);
-                }, 75);
-            }, 320);
+                    applyDeltaStep(direction, multiplier);
+                }, STEPPER_TIMING.REPEAT_INTERVAL_MS);
+            }, STEPPER_TIMING.HOLD_DELAY_MS);
         };
 
         stepButton.addEventListener('pointerdown', handlePointerDown);
@@ -193,9 +187,12 @@ export function createNumberStepper(options: NumberStepperOptions): NumberSteppe
             if (Number.isFinite(currentMaximum) && clampedValue > currentMaximum) clampedValue = currentMaximum;
             currentValue = clampedValue;
             const baseStep = parseFloat(inputElement.step) || options.step || 1;
-            inputElement.value = formatForStep(clampedValue, baseStep);
+            inputElement.value = formatStepValue(clampedValue, baseStep);
         },
-        getBounds: () => ({ minimum: currentMinimum, maximum: currentMaximum }),
+        getBounds: (): { readonly minimum: number; readonly maximum: number } => ({
+            minimum: currentMinimum,
+            maximum: currentMaximum
+        }),
         setBounds: (minimum: number, maximum: number): void => {
             currentMinimum = minimum;
             currentMaximum = maximum;

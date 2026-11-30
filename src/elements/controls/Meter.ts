@@ -1,5 +1,7 @@
 // src/elements/controls/Meter.ts
 import type { ColorValue, ControlSize, ValueControl } from '../../contracts.ts';
+import { cancelFrameWrite, scheduleFrameWrite } from '../../interactions/FrameScheduler.ts';
+import { clampNumber } from '../../math/FastMath.ts';
 import { setElementColor } from '../basic/ColorSwatch.ts';
 import { createText } from '../basic/Text.ts';
 
@@ -38,16 +40,24 @@ export function createMeter(options: MeterOptions): ValueControl<number, HTMLDiv
     trackElement.appendChild(fillElement);
     containerElement.append(labelElement, trackElement);
 
+    const flushTransform = (): void => {
+        fillElement.style.transform = `scaleX(${currentValue.toFixed(3)})`;
+    };
+
     const setValue = (value: number): void => {
-        const clamped = value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value);
+        const clamped = clampNumber(value, 0.0, 1.0);
         currentValue = clamped;
         const quantized = (clamped * 250) | 0;
         if (quantized === lastQuantizedStep) return;
         lastQuantizedStep = quantized;
-        fillElement.style.transform = `scaleX(${clamped.toFixed(3)})`;
+        scheduleFrameWrite(flushTransform);
     };
 
-    if (options.value !== undefined) setValue(options.value);
+    if (options.value !== undefined) {
+        currentValue = clampNumber(options.value, 0.0, 1.0);
+        lastQuantizedStep = (currentValue * 250) | 0;
+        flushTransform();
+    }
 
     return {
         element: containerElement,
@@ -57,6 +67,7 @@ export function createMeter(options: MeterOptions): ValueControl<number, HTMLDiv
             containerElement.classList.toggle('is-disabled', disabled);
         },
         dispose: (): void => {
+            cancelFrameWrite(flushTransform);
             containerElement.remove();
         }
     };

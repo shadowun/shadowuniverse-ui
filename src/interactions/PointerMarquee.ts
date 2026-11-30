@@ -3,6 +3,8 @@ import type { ColorValue } from '../contracts.ts';
 import { setElementColor } from '../elements/basic/ColorSwatch.ts';
 import { attachPointerDrag } from './PointerDrag.ts';
 import { computeDragBoxRectangle, type Rectangle2D } from './PointerMath.ts';
+import { POINTER_BUTTON } from '../contracts.ts';
+import { isAdditiveSelectionModifier } from './Modifiers.ts';
 
 export interface MarqueeSelectionModifiers {
     shiftKey: boolean;
@@ -38,7 +40,7 @@ export function attachMarqueeSelection(
     const modifiersScratch: MarqueeSelectionModifiers = { shiftKey: false, isFinal: false };
 
     const detachDrag = attachPointerDrag(container, {
-        button: 0,
+        button: POINTER_BUTTON.PRIMARY,
         preventDefault: false,
         stopPropagation: false,
         filter: (event: PointerEvent): boolean => {
@@ -52,11 +54,11 @@ export function attachMarqueeSelection(
         onStart: (event: PointerEvent): void => {
             startClientX = event.clientX;
             startClientY = event.clientY;
-            activeShiftKey = event.shiftKey;
+            activeShiftKey = isAdditiveSelectionModifier(event);
             isMarqueeActive = false;
         },
         onMove: (event: PointerEvent): void => {
-            activeShiftKey = event.shiftKey;
+            activeShiftKey = isAdditiveSelectionModifier(event);
             const deltaX = event.clientX - startClientX;
             const deltaY = event.clientY - startClientY;
 
@@ -78,7 +80,7 @@ export function attachMarqueeSelection(
             options.onSelectionChange(rectangleScratch, modifiersScratch);
         },
         onEnd: (event?: PointerEvent): void => {
-            const finalShift = Boolean(event?.shiftKey) || activeShiftKey;
+            const finalShift = (event ? isAdditiveSelectionModifier(event) : false) || activeShiftKey;
             if (!isMarqueeActive) {
                 if (!finalShift) options.onClearSelection?.();
                 return;

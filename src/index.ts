@@ -19,6 +19,7 @@ export function registerAllComponents(): void {
 }
 
 export * from './contracts.ts';
+export * from './math/index.ts';
 export * from './elements/index.ts';
 export * from './interactions/index.ts';
 export * from './modulation/index.ts';

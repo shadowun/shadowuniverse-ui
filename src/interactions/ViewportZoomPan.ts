@@ -1,6 +1,7 @@
 // src/interactions/ViewportZoomPan.ts
 import { startPointerDragSession } from './PointerDrag.ts';
-import { clampNumber } from './PointerMath.ts';
+import { clampNumber } from '../math/FastMath.ts';
+import { isViewportPanGesture } from './Modifiers.ts';
 
 export interface Viewport2DState {
     viewZoom: number;
@@ -80,8 +81,7 @@ export function attachViewportZoomPan(
 
     const handlePointerDownCapture = (rawEvent: Event): void => {
         const pointerEvent = rawEvent as PointerEvent;
-        const isPanGesture = pointerEvent.button === 1 || (pointerEvent.button === 0 && pointerEvent.altKey);
-        if (!isPanGesture) return;
+        if (!isViewportPanGesture(pointerEvent)) return;
 
         pointerEvent.preventDefault();
         pointerEvent.stopPropagation();

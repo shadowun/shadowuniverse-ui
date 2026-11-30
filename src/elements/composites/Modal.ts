@@ -6,6 +6,7 @@ import { createTextInput } from '../basic/Input.ts';
 import { createText, type TextVariant } from '../basic/Text.ts';
 import { createActionRow } from '../containers/ActionRow.ts';
 import { createField } from '../containers/Field.ts';
+import { ESCAPE_PRIORITY } from '../../contracts.ts';
 
 let modalSequence = 0;
 
@@ -137,7 +138,7 @@ export function createModal(options: ModalOptions): ModalHandle {
         backdropElement.addEventListener('pointerdown', (event: PointerEvent): void => {
             if (event.target === backdropElement) options.onCancel!();
         });
-        unregisterEscape = registerEscapeHandler(`ui-modal-${modalSequence}`, 100, (): boolean => {
+        unregisterEscape = registerEscapeHandler(`ui-modal-${modalSequence}`, ESCAPE_PRIORITY.MODAL, (): boolean => {
             if (!backdropElement.isConnected) return false;
             options.onCancel!();
             return true;

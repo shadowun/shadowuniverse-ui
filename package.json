@@ -1,6 +1,6 @@
 {
     "name": "@shadowuniverse/ui",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "Zero-dependency elemental UI engine, token system, and Web Components.",
     "type": "module",
     "main": "./dist/index.js",
@@ -42,13 +42,14 @@
     ],
     "scripts": {
         "build": "node tools/build.js --prod",
+        "verify": "npm run build && node tools/verify.js",
         "watch": "node tools/build.js --watch",
         "dev": "npx wrangler pages dev .",
         "context": "node tools/context.js",
         "prepare": "npm run build",
-        "version:patch": "npm version patch --no-git-tag-version && npm run build",
-        "version:minor": "npm version minor --no-git-tag-version && npm run build",
-        "version:major": "npm version major --no-git-tag-version && npm run build"
+        "version:patch": "npm version patch --no-git-tag-version && npm run verify",
+        "version:minor": "npm version minor --no-git-tag-version && npm run verify",
+        "version:major": "npm version major --no-git-tag-version && npm run verify"
     },
     "author": "Shadow Universe LLC",
     "license": "UNLICENSED",

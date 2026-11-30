@@ -1,4 +1,5 @@
 // src/interactions/PointerMath.ts
+import { clampNumber } from '../math/FastMath.ts';
 
 export interface Rectangle2D {
     left: number;
@@ -17,10 +18,6 @@ export interface Bounds2D {
 }
 
 const normalizedPointScratch = { x: 0, y: 0 };
-
-export function clampNumber(value: number, minimum: number, maximum: number): number {
-    return value < minimum ? minimum : (value > maximum ? maximum : value);
-}
 
 export function computeDragBoxRectangle(
     startX: number,
