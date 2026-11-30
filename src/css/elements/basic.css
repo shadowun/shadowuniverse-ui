@@ -25,7 +25,7 @@
     border: 1px solid var(--ui-border-default);
     border-radius: var(--ui-radius-xs);
     cursor: pointer;
-    padding: var(--ui-space-xs) var(--ui-space-sm);
+    padding: var(--ui-space-xs) var(--ui-space-md);
     line-height: var(--ui-line-height-tight);
     font-family: var(--ui-font-mono);
     font-size: var(--ui-font-size-md);
@@ -60,7 +60,7 @@
     font-weight: var(--ui-font-weight-bold);
     line-height: var(--ui-line-height-none);
     letter-spacing: var(--ui-tracking-wide);
-    padding: 0 var(--ui-space-xs);
+    padding: 0 var(--ui-space-sm);
     white-space: nowrap;
 }
 
@@ -71,7 +71,7 @@
 
 .ui-button--lg {
     min-height: var(--ui-control-height-lg);
-    padding: var(--ui-space-sm) var(--ui-space-lg);
+    padding: var(--ui-space-sm) var(--ui-space-xl);
     font-family: var(--ui-font-heading);
     font-size: var(--ui-font-size-md);
     font-weight: var(--ui-font-weight-heavy);
@@ -273,7 +273,7 @@
 }
 
 .ui-input {
-    padding: 0 var(--ui-space-xs);
+    padding: 0 var(--ui-space-sm);
 }
 
 .ui-input[type="number"] {
@@ -364,9 +364,9 @@
     width: 100%;
     background-image: var(--ui-select-chevron);
     background-repeat: no-repeat;
-    background-position: right var(--ui-space-sm) center;
+    background-position: right var(--ui-space-md) center;
     background-size: 9px 5px;
-    padding: 0 var(--ui-space-xl) 0 var(--ui-space-xs);
+    padding: 0 var(--ui-space-xl) 0 var(--ui-space-sm);
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;

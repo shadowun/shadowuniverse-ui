@@ -109,6 +109,10 @@
     gap: var(--ui-space-lg);
 }
 
+.ui-gap-xl {
+    gap: var(--ui-space-xl);
+}
+
 .ui-text-left {
     text-align: left;
 }
