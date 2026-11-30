@@ -7,4 +7,4 @@ export * from './PointerMath.ts';
 export * from './PointerDrag.ts';
 export * from './PointerMarquee.ts';
 export * from './ViewportZoomPan.ts';
-export * from './SplineMath.ts';
+export * from '../math/SplineMath.ts';

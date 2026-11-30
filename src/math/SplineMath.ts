@@ -1,5 +1,5 @@
 // src/interactions/SplineMath.ts
-import { clampNumber } from './PointerMath.ts';
+import { clampNumber } from './FastMath.ts';
 
 export const CURVE_INTERPOLATION = {
     STEP: 0,

@@ -17,6 +17,7 @@ const isProd = process.argv.includes('--prod');
 const CANDIDATE_ENTRIES = {
     index: 'src/index.ts',
     contracts: 'src/contracts.ts',
+    math: 'src/math/index.ts',
     elements: 'src/elements/index.ts',
     interactions: 'src/interactions/index.ts',
     modulation: 'src/modulation/index.ts'
