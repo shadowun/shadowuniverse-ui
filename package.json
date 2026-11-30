@@ -1,6 +1,6 @@
 {
     "name": "@shadowuniverse/ui",
-    "version": "0.4.4",
+    "version": "0.4.5",
     "description": "Zero-dependency elemental UI engine, token system, and Web Components.",
     "type": "module",
     "main": "./dist/index.js",

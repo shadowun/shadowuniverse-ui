@@ -4,7 +4,8 @@ import { clampNumber } from './FastMath.ts';
 export const CURVE_INTERPOLATION = {
     STEP: 0,
     LINEAR: 1,
-    SMOOTH: 2
+    SMOOTH: 2,
+    BEZIER: 3
 } as const;
 
 export type CurveInterpolationMode = typeof CURVE_INTERPOLATION[keyof typeof CURVE_INTERPOLATION];
@@ -16,27 +17,107 @@ export interface Point2D {
 
 const catmullPointScratch: Point2D = { x: 0.0, y: 0.0 };
 
+/**
+ * Evaluates a monotonic-X 1D cubic Bezier curve `P0=(0,0), P1=(x1,y1), P2=(x2,y2), P3=(1,1)`
+ * at normalized horizontal progress `t01` in `[0..1]`.
+ * Clamping `x1` and `x2` to `[0..1]` guarantees a strict single-valued function of time,
+ * while `y1` and `y2` may extend outside `[0..1]` for spring/overshoot curves.
+ */
+export function evaluateCubicBezier1D(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    t01: number
+): number {
+    if (t01 <= 0.0) return 0.0;
+    if (t01 >= 1.0) return 1.0;
+
+    const cx1 = clampNumber(x1, 0.0, 1.0);
+    const cx2 = clampNumber(x2, 0.0, 1.0);
+
+    if (Math.abs(cx1 - y1) <= 1e-5 && Math.abs(cx2 - y2) <= 1e-5) {
+        return t01;
+    }
+
+    let low = 0.0;
+    let high = 1.0;
+    let parameterU = t01;
+
+    // 5 Newton-Raphson iterations with bracketed bisection fallback (~1e-6 precision, zero allocations)
+    for (let iteration = 0; iteration < 5; iteration++) {
+        const invU = 1.0 - parameterU;
+        const bezierX =
+            3.0 * invU * invU * parameterU * cx1 +
+            3.0 * invU * parameterU * parameterU * cx2 +
+            parameterU * parameterU * parameterU;
+        const residual = bezierX - t01;
+        if (Math.abs(residual) <= 1e-6) break;
+
+        if (residual < 0.0) low = parameterU;
+        else high = parameterU;
+
+        const derivativeX =
+            3.0 * invU * invU * cx1 +
+            6.0 * invU * parameterU * (cx2 - cx1) +
+            3.0 * parameterU * parameterU * (1.0 - cx2);
+
+        if (derivativeX > 1e-5) {
+            const candidate = parameterU - residual / derivativeX;
+            parameterU = (candidate > low && candidate < high)
+                ? candidate
+                : (low + high) * 0.5;
+        } else {
+            parameterU = (low + high) * 0.5;
+        }
+    }
+
+    const invFinal = 1.0 - parameterU;
+    return (
+        3.0 * invFinal * invFinal * parameterU * y1 +
+        3.0 * invFinal * parameterU * parameterU * y2 +
+        parameterU * parameterU * parameterU
+    );
+}
+
 export function evaluateCurveSegment(
     startValue: number,
     endValue: number,
     t01: number,
-    mode: number = CURVE_INTERPOLATION.LINEAR
+    mode: number = CURVE_INTERPOLATION.LINEAR,
+    x1: number = 0.42,
+    y1: number = 0.0,
+    x2: number = 0.58,
+    y2: number = 1.0
 ): number {
     if (mode === CURVE_INTERPOLATION.STEP) return startValue;
     const clampedT = clampNumber(t01, 0.0, 1.0);
-    const shapedT = mode === CURVE_INTERPOLATION.SMOOTH
-        ? clampedT * clampedT * (3.0 - 2.0 * clampedT)
-        : clampedT;
+    let shapedT = clampedT;
+    if (mode === CURVE_INTERPOLATION.SMOOTH) {
+        shapedT = clampedT * clampedT * (3.0 - 2.0 * clampedT);
+    } else if (mode === CURVE_INTERPOLATION.BEZIER) {
+        shapedT = evaluateCubicBezier1D(x1, y1, x2, y2, clampedT);
+    }
     return startValue + (endValue - startValue) * shapedT;
+}
+
+/**
+ * Unclamped track-Y projection so Bezier overshoot handles/curves (`< 0` or `> 1`)
+ * map accurately into the `22%` top/bottom padding bands without clipping at `[0..1]`.
+ */
+export function normalizedToTrackPercentYUnclamped(
+    normalizedValue: number,
+    verticalPaddingPercent: number = 22.0
+): number {
+    const usablePercent = 100.0 - (verticalPaddingPercent * 2.0);
+    return verticalPaddingPercent + ((1.0 - normalizedValue) * usablePercent);
 }
 
 export function normalizedToTrackPercentY(
     normalized0to1: number,
     verticalPaddingPercent: number = 22.0
 ): number {
-    const usablePercent = 100.0 - (verticalPaddingPercent * 2.0);
-    const clamped = clampNumber(normalized0to1, 0.0, 1.0);
-    return verticalPaddingPercent + ((1.0 - clamped) * usablePercent);
+    return normalizedToTrackPercentYUnclamped(clampNumber(normalized0to1, 0.0, 1.0), verticalPaddingPercent);
 }
 
 export function clientYToTrackNormalized(
@@ -54,6 +135,7 @@ export interface KeyframeSvgPathOptions {
     readonly positions: ArrayLike<number>;
     readonly values: ArrayLike<number>;
     readonly curves: ArrayLike<number>;
+    readonly curveControls?: ArrayLike<number>;
     readonly baseOffset?: number;
     readonly count: number;
     readonly minimumValue: number;
@@ -66,13 +148,14 @@ export interface KeyframeSvgPathOptions {
 
 /**
  * Builds an SVG `<path d="...">` string directly from flat SoA keyframe buffers
- * (`STEP`, `LINEAR`, and cubic-Bezier `SMOOTH` segments) with zero array allocations.
+ * (`STEP`, `LINEAR`, `SMOOTH`, and custom `BEZIER` segments) with zero array allocations.
  */
 export function buildKeyframeSvgPath(options: KeyframeSvgPathOptions): string {
     const {
         positions,
         values,
         curves,
+        curveControls,
         count,
         minimumValue,
         projectPositionTo01
@@ -102,12 +185,20 @@ export function buildKeyframeSvgPath(options: KeyframeSvgPathOptions): string {
                 pathData += `M ${x.toFixed(1)} ${y.toFixed(1)}`;
             }
         } else {
-            const previousCurve = curves[slot - 1];
+            const previousSlot = slot - 1;
+            const previousCurve = curves[previousSlot];
             if (previousCurve === CURVE_INTERPOLATION.STEP) {
                 pathData += ` L ${x.toFixed(1)} ${previousY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
             } else if (previousCurve === CURVE_INTERPOLATION.SMOOTH) {
                 const midX = (previousX + x) * 0.5;
                 pathData += ` C ${midX.toFixed(1)} ${previousY.toFixed(1)}, ${midX.toFixed(1)} ${y.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+            } else if (previousCurve === CURVE_INTERPOLATION.BEZIER && curveControls) {
+                const ctrlBase = previousSlot * 4;
+                const cx1 = previousX + clampNumber(curveControls[ctrlBase], 0.0, 1.0) * (x - previousX);
+                const cy1 = previousY + curveControls[ctrlBase + 1] * (y - previousY);
+                const cx2 = previousX + clampNumber(curveControls[ctrlBase + 2], 0.0, 1.0) * (x - previousX);
+                const cy2 = previousY + curveControls[ctrlBase + 3] * (y - previousY);
+                pathData += ` C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
             } else {
                 pathData += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
             }

@@ -161,6 +161,16 @@ if (fs.existsSync(mathBundlePath)) {
     if (Math.abs(patchSample.x - 0.37) > 1e-5 || Math.abs(patchSample.y - 0.64) > 1e-5) {
         fail(`evaluateCatmullRomPatch2D failed planar identity: (${patchSample.x}, ${patchSample.y})`);
     }
+
+    // 1D Cubic Bezier identity & symmetric midpoint invariants
+    const linearBezier = math.evaluateCubicBezier1D(0.35, 0.35, 0.72, 0.72, 0.61);
+    if (Math.abs(linearBezier - 0.61) > 1e-4) {
+        fail(`evaluateCubicBezier1D failed linear diagonal identity: ${linearBezier}`);
+    }
+    const symmetricMid = math.evaluateCubicBezier1D(0.8, 0.0, 0.2, 1.0, 0.5);
+    if (Math.abs(symmetricMid - 0.5) > 1e-4) {
+        fail(`evaluateCubicBezier1D failed symmetric S-curve midpoint: ${symmetricMid}`);
+    }
 }
 
 // 5. Gzipped Bundle Budget Report
