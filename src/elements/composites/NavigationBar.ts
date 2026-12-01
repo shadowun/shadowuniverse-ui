@@ -1,4 +1,6 @@
 // src/elements/composites/NavigationBar.ts
+const sharedLocalTimeFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+
 export interface NavigationItem {
     id: string;
     type: 'page' | 'app';
@@ -54,10 +56,10 @@ export class UiNavigationBar extends HTMLElement {
         const clockDisplay = this.querySelector('.ui-nav-clock-display');
         const updateClock = (): void => {
             if (clockDisplay) {
-                clockDisplay.textContent = new Date().toLocaleTimeString('en-US', {
-                    hour: 'numeric',
-                    minute: '2-digit'
-                });
+                const formattedTime = sharedLocalTimeFormatter.format(new Date());
+                if (clockDisplay.textContent !== formattedTime) {
+                    clockDisplay.textContent = formattedTime;
+                }
             }
         };
         updateClock();

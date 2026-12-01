@@ -8,10 +8,12 @@ export interface ClockOptions {
     className?: string;
 }
 
+const sharedLocalTimeFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+
 function formatCurrentTime(format: ClockFormat): string {
     const now = new Date();
     if (format === 'local') {
-        return now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        return sharedLocalTimeFormatter.format(now);
     }
     return `${now.toISOString().substring(11, 19)} UTC`;
 }

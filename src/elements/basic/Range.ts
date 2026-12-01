@@ -41,6 +41,9 @@ export function createRange(options: RangeOptions): RangeHandle {
     let currentMaximum = options.maximum;
     let currentStep = options.step ?? 1;
     let currentTaper: ControlTaper = options.taper ?? LINEAR_TAPER;
+    let lastAriaValue = '';
+    let lastFillStartTenths = -1;
+    let lastFillEndTenths = -1;
 
     const inputElement = document.createElement('input');
     inputElement.type = 'range';
@@ -75,19 +78,31 @@ export function createRange(options: RangeOptions): RangeHandle {
 
     const writeDomainValueToInput = (domainValue: number): number => {
         const clamped = clampNumber(domainValue, currentMinimum, currentMaximum);
-        if (isNonLinear()) {
-            const normalized = valueToTaperedNormalized(
-                clamped,
-                currentMinimum,
-                currentMaximum,
-                currentTaper
-            );
-            inputElement.value = normalized.toFixed(4);
-        } else {
-            inputElement.value = clamped.toString();
+        const nextInputString = isNonLinear()
+            ? valueToTaperedNormalized(clamped, currentMinimum, currentMaximum, currentTaper).toFixed(4)
+            : clamped.toString();
+        if (inputElement.value !== nextInputString) {
+            inputElement.value = nextInputString;
         }
-        inputElement.setAttribute('aria-valuenow', clamped.toString());
+        const ariaString = clamped.toString();
+        if (ariaString !== lastAriaValue) {
+            lastAriaValue = ariaString;
+            inputElement.setAttribute('aria-valuenow', ariaString);
+        }
         return clamped;
+    };
+
+    const writeFillTenths = (startPercentage: number, endPercentage: number): void => {
+        const startTenths = Math.round(startPercentage * 10);
+        const endTenths = Math.round(endPercentage * 10);
+        if (startTenths !== lastFillStartTenths) {
+            lastFillStartTenths = startTenths;
+            inputElement.style.setProperty('--fill-start', `${(startTenths * 0.1).toFixed(1)}%`);
+        }
+        if (endTenths !== lastFillEndTenths) {
+            lastFillEndTenths = endTenths;
+            inputElement.style.setProperty('--fill-end', `${(endTenths * 0.1).toFixed(1)}%`);
+        }
     };
 
     const readDomainValue = (): number => {
@@ -123,17 +138,12 @@ export function createRange(options: RangeOptions): RangeHandle {
                 currentMaximum,
                 currentTaper
             ) * 100;
-            inputElement.style.setProperty(
-                '--fill-start',
-                `${Math.min(zeroPercentage, clampedPercentage).toFixed(1)}%`
-            );
-            inputElement.style.setProperty(
-                '--fill-end',
-                `${Math.max(zeroPercentage, clampedPercentage).toFixed(1)}%`
+            writeFillTenths(
+                Math.min(zeroPercentage, clampedPercentage),
+                Math.max(zeroPercentage, clampedPercentage)
             );
         } else {
-            inputElement.style.setProperty('--fill-start', '0%');
-            inputElement.style.setProperty('--fill-end', `${clampedPercentage.toFixed(1)}%`);
+            writeFillTenths(0, clampedPercentage);
         }
     };
 
@@ -185,8 +195,7 @@ export function createRange(options: RangeOptions): RangeHandle {
             applyFill(clamped);
         },
         setFillPercentages: (startPercentage: number, endPercentage: number): void => {
-            inputElement.style.setProperty('--fill-start', `${startPercentage.toFixed(1)}%`);
-            inputElement.style.setProperty('--fill-end', `${endPercentage.toFixed(1)}%`);
+            writeFillTenths(startPercentage, endPercentage);
         },
         setDisabled: (disabled: boolean): void => {
             inputElement.disabled = disabled;

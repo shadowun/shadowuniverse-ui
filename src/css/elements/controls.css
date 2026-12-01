@@ -334,6 +334,7 @@
 }
 
 .ui-meter-track {
+    contain: layout style paint;
     width: 100%;
     height: var(--ui-space-sm);
     background: var(--ui-surface-recess);
@@ -404,6 +405,7 @@
 
 /* --- Seven-Segment Analog LED Readout --- */
 .ui-seven-segment {
+    contain: layout style paint;
     --segment-lit: var(--ui-color, var(--ui-color-accent));
     --segment-unlit: color-mix(in srgb, var(--segment-lit) 9%, transparent);
 

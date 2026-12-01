@@ -109,12 +109,17 @@ export function createSlider(options: SliderOptions): SliderHandle {
             options.onChange?.(clamped);
         }
     });
-    numberInput.value = formatReadout(options.value);
+    let lastFormattedReadout = formatReadout(options.value);
+    numberInput.value = lastFormattedReadout;
 
     const scheduleReadoutUpdate = createNumberFrameThrottle((value: number): void => {
         rangeHandle.setValue(value);
         if (document.activeElement !== numberInput) {
-            numberInput.value = formatReadout(value);
+            const formatted = formatReadout(value);
+            if (formatted !== lastFormattedReadout) {
+                lastFormattedReadout = formatted;
+                numberInput.value = formatted;
+            }
         }
     });
 

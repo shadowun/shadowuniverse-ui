@@ -25,8 +25,13 @@ export interface SelectOptions {
 export function setSelectValue(selectElement: HTMLSelectElement, value: number | string): void {
     const targetValue = value.toString();
     if (selectElement.value === targetValue) return;
-    const hasMatch = Array.from(selectElement.options).some((option) => option.value === targetValue);
-    if (hasMatch) selectElement.value = targetValue;
+    const optionsList = selectElement.options;
+    for (let index = 0; index < optionsList.length; index++) {
+        if (optionsList[index].value === targetValue) {
+            selectElement.value = targetValue;
+            return;
+        }
+    }
 }
 
 export function setSelectOptions(
