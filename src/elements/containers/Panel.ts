@@ -25,10 +25,12 @@ export interface PanelHandle extends ElementHandle<HTMLDivElement> {
 
 export function createPanel(options: PanelOptions): PanelHandle {
     const panelElement = document.createElement('div');
-    panelElement.className = options.className ? `ui-panel ${options.className}` : 'ui-panel';
-    if (options.color) setElementColor(panelElement, options.color);
-
+    const panelClasses = ['ui-panel'];
     let isOpenState = options.open ?? true;
+    if (isOpenState) panelClasses.push('is-open');
+    if (options.className) panelClasses.push(options.className);
+    panelElement.className = panelClasses.join(' ');
+    if (options.color) setElementColor(panelElement, options.color);
 
     const headerElement = document.createElement('div');
     headerElement.className = 'ui-panel-header';
@@ -61,11 +63,11 @@ export function createPanel(options: PanelOptions): PanelHandle {
     }
 
     const contentElement = document.createElement('div');
-    contentElement.className = isOpenState ? 'ui-panel-content' : 'ui-panel-content ui-hidden';
+    contentElement.className = 'ui-panel-content';
 
     const setOpen = (open: boolean): void => {
         isOpenState = open;
-        contentElement.classList.toggle('ui-hidden', !open);
+        panelElement.classList.toggle('is-open', open);
         toggleButton.setAttribute('aria-expanded', String(open));
     };
 

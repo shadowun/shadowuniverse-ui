@@ -127,6 +127,10 @@
     border-style: solid;
 }
 
+.ui-panel:not(.is-open)>.ui-panel-content {
+    display: none;
+}
+
 /* ==========================================================================
    PAGE LAYOUT PRIMITIVES (.ui-page, .ui-container, .ui-grid, .ui-split)
    ========================================================================== */
