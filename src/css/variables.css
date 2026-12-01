@@ -184,6 +184,11 @@
     --ui-focus-offset: 1px;
     --ui-focus-ring: var(--ui-focus-width) solid var(--ui-color, var(--ui-color-accent));
 
+    --ui-scrollbar-size: 6px;
+    --ui-scrollbar-track: transparent;
+    --ui-scrollbar-thumb: var(--ui-border-strong);
+    --ui-scrollbar-thumb-hover: var(--ui-color-accent);
+
     --ui-transition-fast: 120ms ease;
     --ui-transition-smooth: 240ms cubic-bezier(0.16, 1, 0.3, 1);
 

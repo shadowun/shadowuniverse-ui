@@ -96,6 +96,39 @@ textarea:focus-visible {
     outline-offset: var(--ui-focus-offset);
 }
 
+/* --- Tokenized Scrollbars --- */
+*::-webkit-scrollbar {
+    width: var(--ui-scrollbar-size);
+    height: var(--ui-scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+    background: var(--ui-scrollbar-track);
+    border-radius: var(--ui-radius-xs);
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--ui-scrollbar-thumb);
+    border-radius: var(--ui-radius-xs);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--ui-color, var(--ui-scrollbar-thumb-hover));
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Guard standard properties so Chromium 121+ keeps the exact 6px WebKit geometry
+   (preserving timeline 6px gutter alignment) while Firefox gets thin tokenized scrollbars */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--ui-scrollbar-thumb) var(--ui-scrollbar-track);
+    }
+}
+
 /* ==========================================================================
    RICH CONTENT (.ui-content — Long-form reading, docs & landing pages)
    ========================================================================== */
