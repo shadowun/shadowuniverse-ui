@@ -1,5 +1,5 @@
 // src/modulation/ModulationDrawer.ts
-import type { ElementHandle } from '../contracts.ts';
+import type { ElementHandle, LiveValueDisplay } from '../contracts.ts';
 import { createButton } from '../elements/basic/Button.ts';
 import { createDualRange, type DualRangeValue } from '../elements/basic/Range.ts';
 import { createTabGroup } from '../elements/controls/TabGroup.ts';
@@ -48,7 +48,7 @@ export interface ModulationDrawerOptions {
     onBoundsChange: (minimum: number, maximum: number) => void;
 }
 
-export interface ModulationDrawerHandle extends ElementHandle<HTMLDivElement> {
+export interface ModulationDrawerHandle extends ElementHandle<HTMLDivElement>, LiveValueDisplay {
     readonly initialSliderValue: number;
     readonly initialSliderMinimum: number;
     readonly initialSliderMaximum: number;
@@ -264,6 +264,9 @@ export function createModulationDrawer(options: ModulationDrawerOptions): Modula
                 cachedStaticValue = nextValue;
             }
             options.onValueChange(nextValue);
+        },
+        setLiveNormalized: (normalized0to1: number | null): void => {
+            rangeWindow.setLiveNormalized(normalized0to1);
         },
         dispose: (): void => {
             beatTabs.dispose();

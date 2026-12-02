@@ -93,7 +93,7 @@ registerAllComponents();
 | Import Path | Contents |
 | :--- | :--- |
 | `@shadowuniverse/ui` | Full barrel + `registerAllComponents()` + bundled CSS |
-| `@shadowuniverse/ui/contracts` | Core TypeScript interfaces (`ElementHandle`, `ValueControl`, `BoundedValueControl`, `PaletteColor`, `ContextColor`) |
+| `@shadowuniverse/ui/contracts` | Core TypeScript interfaces (`ElementHandle`, `ValueControl`, `BoundedValueControl`, `LiveValueDisplay`, `PaletteColor`, `ContextColor`) |
 | `@shadowuniverse/ui/elements` | All Tier 1–4 element factories & Web Component classes |
 | `@shadowuniverse/ui/interactions` | Headless pointer drag, marquee selection, 2D zoom/pan, frame throttles, Escape stack |
 | @shadowuniverse/ui/math | Zero-GC fast math, φ steps, step quantization, perceptual tapers, Catmull-Rom & keyframe splines |
@@ -106,7 +106,7 @@ registerAllComponents();
 ## Architecture
 
 1. **Tier 1 — Basic (`src/elements/basic/`)**: Stateless elements (`Button`, `Icon`, `Text`, `Input`, `Select`, `Checkbox`, `Range`, `Badge`, `ColorSwatch`, `KeyValue`, `Divider`, `Hint`, `Svg`, `Clock`, `Embed`).
-2. **Tier 2 — Controls (`src/elements/controls/`)**: Stateful interactive widgets implementing `ValueControl<TValue>` (`Slider`, `NumberStepper`, `CycleButton`, `Switch`, `TabGroup`, `SegmentedSelect`, `DimensionPair`, `Meter`, `StepIndicator`, `SevenSegmentDisplay`).
+2. **Tier 2 — Controls (`src/elements/controls/`)**: Stateful interactive widgets implementing `ValueControl<TValue>` (`Slider`, `Knob`, `NumberStepper`, `CycleButton`, `Switch`, `TabGroup`, `SegmentedSelect`, `DimensionPair`, `Meter`, `StepIndicator`, `SevenSegmentDisplay`).
 3. **Tier 3 — Containers (`src/elements/containers/`)**: Structural layout and framing (`Panel`, `Field`, `ActionRow`, `Cluster`, `SectionHeader`) plus page layout classes (`.ui-page`, `.ui-container`, `.ui-page-header`, `.ui-stack`, `.ui-grid`, `.ui-split`).
 4. **Tier 4 — Composites (`src/elements/composites/`)**: Multi-control assemblies and shell Web Components (`Modal`, `Alert`, `MenuPopover`, `TransportBar`, `FilePicker`, `CookieBanner`, `NavigationBar`).
 

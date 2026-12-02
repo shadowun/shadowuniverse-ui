@@ -56,6 +56,202 @@
     border-color: var(--ui-color, var(--ui-text-primary));
 }
 
+.ui-slider-track-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+/* --- Rotary Knob --- */
+.ui-knob-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+    gap: var(--ui-space-sm);
+    align-items: start;
+}
+
+.ui-knob {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-2xs);
+    min-width: 0;
+    user-select: none;
+    contain: layout style;
+}
+
+.ui-knob-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.ui-knob-dial {
+    position: relative;
+    width: var(--ui-knob-size-md);
+    height: var(--ui-knob-size-md);
+    display: grid;
+    place-items: center;
+    cursor: ns-resize;
+    touch-action: none;
+    border-radius: var(--ui-radius-round);
+    contain: layout style paint;
+}
+
+.ui-knob--sm .ui-knob-dial {
+    width: var(--ui-knob-size-sm);
+    height: var(--ui-knob-size-sm);
+}
+
+.ui-knob--lg .ui-knob-dial {
+    width: var(--ui-knob-size-lg);
+    height: var(--ui-knob-size-lg);
+}
+
+.ui-knob-dial:focus-visible {
+    outline: var(--ui-focus-ring);
+    outline-offset: var(--ui-focus-offset);
+}
+
+.ui-knob-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.ui-knob-track {
+    fill: none;
+    stroke: var(--ui-surface-recess);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.ui-knob-track-outline {
+    fill: none;
+    stroke: var(--ui-border-subtle);
+    stroke-width: 5.5;
+    stroke-linecap: round;
+}
+
+.ui-knob-value-arc {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 84%, var(--ui-surface-recess));
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.ui-knob-dial:hover .ui-knob-value-arc,
+.ui-knob.is-dragging .ui-knob-value-arc {
+    stroke: var(--ui-color, var(--ui-color-accent));
+}
+
+.ui-knob-zero-tick {
+    stroke: var(--ui-border-strong);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.ui-knob-cap {
+    fill: var(--ui-surface-frame);
+    stroke: var(--ui-border-strong);
+    stroke-width: 1.25;
+    transition: fill var(--ui-transition-fast), stroke var(--ui-transition-fast);
+}
+
+.ui-knob-dial:hover .ui-knob-cap,
+.ui-knob.is-dragging .ui-knob-cap {
+    fill: var(--ui-surface-control);
+    stroke: var(--ui-color, var(--ui-border-strong));
+}
+
+.ui-knob-pointer {
+    transform-origin: 32px 32px;
+    will-change: transform;
+}
+
+.ui-knob-notch {
+    stroke: var(--ui-text-emphasis);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.ui-knob.is-dragging .ui-knob-notch {
+    stroke: var(--ui-color, var(--ui-text-emphasis));
+}
+
+/* Outer Live-Animation Ring & Pip */
+.ui-knob-live-track {
+    fill: none;
+    stroke: var(--ui-border-subtle);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity var(--ui-transition-fast);
+}
+
+.ui-knob-live-arc {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 65%, var(--ui-text-emphasis));
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    opacity: 0;
+}
+
+.ui-knob-live-pip {
+    transform-origin: 32px 32px;
+    opacity: 0;
+    will-change: transform;
+}
+
+.ui-knob-live-dot {
+    fill: var(--ui-text-emphasis);
+    stroke: var(--ui-surface-base);
+    stroke-width: 1;
+}
+
+.ui-knob.has-live-value .ui-knob-live-track {
+    opacity: 0.55;
+}
+
+.ui-knob.has-live-value .ui-knob-live-pip {
+    opacity: 1;
+}
+
+.ui-knob-value-input {
+    width: 100%;
+    max-width: 68px;
+    height: var(--ui-control-height-sm);
+    background: transparent;
+    border-color: transparent;
+    font-size: var(--ui-font-size-2xs);
+    font-weight: var(--ui-font-weight-bold);
+    text-align: center;
+    padding: 0 var(--ui-space-2xs);
+}
+
+.ui-knob-value-input:hover:not(:disabled) {
+    background: var(--ui-surface-input);
+}
+
+.ui-knob-value-input:focus {
+    background: var(--ui-surface-frame);
+    border-color: var(--ui-color, var(--ui-color-accent));
+}
+
+.ui-knob-readout {
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-2xs);
+    font-weight: var(--ui-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text-primary);
+    line-height: var(--ui-line-height-tight);
+    white-space: nowrap;
+}
+
 /* --- Number Stepper --- */
 .ui-number-stepper {
     display: inline-flex;

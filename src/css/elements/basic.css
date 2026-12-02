@@ -647,6 +647,65 @@
     background: var(--ui-text-emphasis);
 }
 
+/* --- Live Animated Parameter Overlay (Slider & DualRange) --- */
+.ui-live-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--ui-thumb-width) / 2);
+    right: calc(var(--ui-thumb-width) / 2);
+    pointer-events: none;
+    contain: layout style paint;
+}
+
+.ui-live-overlay--flush {
+    left: 0;
+    right: 0;
+}
+
+.ui-live-excursion {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: var(--ui-track-height);
+    margin-top: calc(var(--ui-track-height) / -2);
+    background: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 36%, var(--ui-text-emphasis));
+    border-radius: var(--ui-radius-xs);
+    transform-origin: left center;
+    opacity: 0;
+    will-change: transform;
+}
+
+.ui-live-marker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    will-change: transform;
+}
+
+.ui-live-marker::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1px;
+    bottom: 1px;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--ui-text-emphasis);
+    border-radius: 1px;
+    box-shadow: 0 0 0 1px var(--ui-surface-base), 0 0 6px var(--ui-color, var(--ui-color-accent));
+}
+
+.ui-live-overlay.is-active .ui-live-excursion {
+    opacity: 0.55;
+}
+
+.ui-live-overlay.is-active .ui-live-marker {
+    opacity: 1;
+}
+
 .ui-checkbox {
     -webkit-appearance: none;
     appearance: none;

@@ -104,3 +104,7 @@ export interface BoundedValueControl<TElement extends Element = HTMLElement>
     getBounds(): { readonly minimum: number; readonly maximum: number };
     setBounds(minimum: number, maximum: number): void;
 }
+
+export interface LiveValueDisplay {
+    setLiveNormalized(normalized0to1: number | null): void;
+}

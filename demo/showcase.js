@@ -13,6 +13,7 @@ import {
     createSelect,
     createRange,
     createDualRange,
+    createKnob,
     createBadge,
     createKeyValueRow,
     createKeyValueList,
@@ -426,7 +427,10 @@ const modulationDrawer = createModulationDrawer({
     },
     onValueChange: () => { },
     onModulatorChange: () => { },
-    onBoundsChange: () => { }
+    onBoundsChange: (minimum, maximum) => {
+        drawerMinBound = minimum;
+        drawerMaxBound = maximum;
+    }
 });
 
 const modulatorSelector = createModulatorSelector({
@@ -450,11 +454,84 @@ modulatedSlider = createSlider({
     onChange: (value) => modulationDrawer.applySliderValue(value)
 });
 
+let isLiveAnimationEnabled = true;
+let drawerMinBound = 120;
+let drawerMaxBound = 880;
+
+const liveAnimSwitch = createSwitch({
+    label: 'Animate Live Modulation Rings & Lines',
+    checked: true,
+    color: 'amber',
+    onChange: (enabled) => {
+        isLiveAnimationEnabled = enabled;
+        if (!enabled) {
+            cutoffKnob.setLiveValue(null);
+            panKnob.setLiveValue(null);
+            driveKnob.setLiveValue(null);
+            mixKnob.setLiveValue(null);
+            logCutoffSlider.setLiveValue(null);
+            decibelFaderSlider.setLiveValue(null);
+            modulationDrawer.setLiveNormalized(null);
+        }
+    }
+});
+
+const cutoffKnob = createKnob({
+    label: 'Cutoff',
+    minimum: 20,
+    maximum: 20000,
+    step: 1,
+    value: 1200,
+    defaultValue: 1200,
+    taper: { kind: 'logarithmic' },
+    color: 'cyan'
+});
+
+const panKnob = createKnob({
+    label: 'Pan',
+    minimum: -100,
+    maximum: 100,
+    step: 1,
+    value: 0,
+    defaultValue: 0,
+    liveArcOrigin: 'base',
+    color: 'magenta'
+});
+
+const driveKnob = createKnob({
+    label: 'Drive',
+    minimum: 0,
+    maximum: 100,
+    step: 0.5,
+    value: 35,
+    defaultValue: 35,
+    taper: { kind: 'exponential', exponent: 2 },
+    color: 'amber'
+});
+
+const mixKnob = createKnob({
+    label: 'Mix',
+    minimum: 0,
+    maximum: 1,
+    step: 0.01,
+    value: 0.5,
+    defaultValue: 0.5,
+    liveArcOrigin: 'base',
+    color: 'green'
+});
+
+const knobBank = document.createElement('div');
+knobBank.className = 'ui-knob-grid';
+knobBank.append(cutoffKnob.element, panKnob.element, driveKnob.element, mixKnob.element);
+
 telemetryPanel.contentElement.append(
     timecodeDisplay.element,
     frequencyDisplay.element,
     createCluster([beatSteps.element, miniMeter.element], { gap: 'sm', wrap: true }),
     fullMeter.element,
+    createDivider(),
+    liveAnimSwitch.element,
+    knobBank,
     createDivider(),
     modulatedSlider.element
 );
@@ -747,6 +824,25 @@ const tick = () => {
     if (isDeckPlaying && !transportDeck.isScrubbing()) {
         const position = 150 + (frame % 700);
         transportDeck.setPosition(position, `00:00:${String(Math.floor(position / 60)).padStart(2, '0')}:${String(position % 60).padStart(2, '0')}`);
+    }
+    if (isLiveAnimationEnabled) {
+        const lfoSine = 0.5 + 0.5 * Math.sin(frame * 0.045);
+        const lfoFast = Math.sin(frame * 0.08);
+        const audioPulse = Math.pow(0.5 + 0.5 * Math.sin(frame * 0.11), 3);
+
+        // Knobs: outer live ring + pip orbiting around live modulated values
+        cutoffKnob.setLiveValue(cutoffKnob.getValue() * Math.pow(3.5, lfoFast));
+        panKnob.setLiveValue(panKnob.getValue() + lfoFast * 55);
+        driveKnob.setLiveValue(driveKnob.getValue() + audioPulse * 48);
+        mixKnob.setLiveValue(mixKnob.getValue() + (lfoSine - 0.5) * 0.7);
+
+        // Sliders: vertical live marker + excursion bar
+        logCutoffSlider.setLiveValue(logCutoffSlider.getValue() * Math.pow(3.0, lfoFast));
+        decibelFaderSlider.setLiveValue(Math.min(1, decibelFaderSlider.getValue() * (0.45 + 0.75 * audioPulse)));
+
+        // ModulationDrawer RANGE window: live bounce directly between lower/upper bounds
+        const modulatedFreq = drawerMinBound + lfoSine * (drawerMaxBound - drawerMinBound);
+        modulationDrawer.setLiveNormalized((modulatedFreq - 20) / (999 - 20));
     }
     requestAnimationFrame(tick);
 };

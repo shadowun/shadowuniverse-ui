@@ -20,6 +20,7 @@ export * from './basic/Embed.ts';
 // Tier 2: Interactive Controls
 export * from './controls/CycleButton.ts';
 export * from './controls/NumberStepper.ts';
+export * from './controls/Knob.ts';
 export * from './controls/Slider.ts';
 export * from './controls/Switch.ts';
 export * from './controls/TabGroup.ts';

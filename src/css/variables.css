@@ -200,6 +200,10 @@
     --ui-track-height: 6px;
     --ui-hit-padding: 0px;
 
+    --ui-knob-size-sm: 44px;
+    --ui-knob-size-md: 58px;
+    --ui-knob-size-lg: 74px;
+
     --ui-navigation-offset: var(--ui-space-3xl);
     /* 55px */
 
@@ -220,6 +224,9 @@
     --ui-icon-sm: 13px;
     --ui-thumb-width: 8px;
     --ui-thumb-height: 14px;
+    --ui-knob-size-sm: 38px;
+    --ui-knob-size-md: 48px;
+    --ui-knob-size-lg: 62px;
 }
 
 [data-density="touch"] {
@@ -229,6 +236,9 @@
     --ui-thumb-width: 18px;
     --ui-thumb-height: 24px;
     --ui-hit-padding: 8px;
+    --ui-knob-size-sm: 52px;
+    --ui-knob-size-md: 68px;
+    --ui-knob-size-lg: 84px;
 }
 
 @media (pointer: coarse) and (hover: none) {
@@ -239,6 +249,9 @@
         --ui-thumb-width: 18px;
         --ui-thumb-height: 24px;
         --ui-hit-padding: 8px;
+        --ui-knob-size-sm: 52px;
+        --ui-knob-size-md: 68px;
+        --ui-knob-size-lg: 84px;
     }
 
     [data-density="compact"] {

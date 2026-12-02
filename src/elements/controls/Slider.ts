@@ -1,5 +1,11 @@
 // src/elements/controls/Slider.ts
-import type { BoundedValueControl, ColorValue, ControlTaper } from '../../contracts.ts';
+import type {
+    BoundedValueControl,
+    ColorValue,
+    ControlTaper,
+    LiveValueDisplay
+} from '../../contracts.ts';
+import { cancelFrameWrite, scheduleFrameWrite } from '../../interactions/FrameScheduler.ts';
 import { createNumberFrameThrottle } from '../../interactions/FrameThrottle.ts';
 import {
     isCoarseStepModifier,
@@ -35,10 +41,11 @@ export interface SliderOptions {
     onReset?: () => void;
 }
 
-export interface SliderHandle extends BoundedValueControl<HTMLDivElement> {
+export interface SliderHandle extends BoundedValueControl<HTMLDivElement>, LiveValueDisplay {
     readonly rangeInput: HTMLInputElement;
     readonly numberInput: HTMLInputElement;
     setTaper(taper?: ControlTaper): void;
+    setLiveValue(value: number | null): void;
     reset(): void;
 }
 
@@ -99,21 +106,77 @@ export function createSlider(options: SliderOptions): SliderHandle {
         className: 'ui-slider-value-input',
         onChange: (parsedValue: number): void => {
             const clamped = clampNumber(parsedValue, currentMinimum, currentMaximum);
-            if (clamped === currentValue) {
-                numberInput.value = formatReadout(clamped);
-                return;
-            }
+            const formatted = formatReadout(clamped);
+            lastFormattedReadout = formatted;
+            numberInput.value = formatted;
+            if (clamped === currentValue) return;
             currentValue = clamped;
             rangeHandle.setValue(clamped);
-            numberInput.value = formatReadout(clamped);
+            if (liveNormalizedValue !== null) scheduleFrameWrite(flushLiveLine);
             options.onChange?.(clamped);
         }
     });
     let lastFormattedReadout = formatReadout(options.value);
     numberInput.value = lastFormattedReadout;
 
+    const trackStageElement = document.createElement('div');
+    trackStageElement.className = 'ui-slider-track-stage';
+
+    const liveOverlayElement = document.createElement('div');
+    liveOverlayElement.className = 'ui-live-overlay';
+    liveOverlayElement.setAttribute('aria-hidden', 'true');
+
+    const liveExcursionElement = document.createElement('div');
+    liveExcursionElement.className = 'ui-live-excursion';
+
+    const liveMarkerElement = document.createElement('div');
+    liveMarkerElement.className = 'ui-live-marker';
+
+    liveOverlayElement.append(liveExcursionElement, liveMarkerElement);
+    trackStageElement.append(rangeHandle.element, liveOverlayElement);
+
+    let liveNormalizedValue: number | null = null;
+    let lastLiveQuantized = -2;
+
+    const flushLiveLine = (): void => {
+        if (liveNormalizedValue === null) {
+            liveOverlayElement.classList.remove('is-active');
+            return;
+        }
+        liveOverlayElement.classList.add('is-active');
+        liveMarkerElement.style.transform = `translate3d(${(liveNormalizedValue * 100).toFixed(2)}%, 0, 0)`;
+
+        const baseNormalized = valueToTaperedNormalized(
+            currentValue,
+            currentMinimum,
+            currentMaximum,
+            currentTaper
+        );
+        const startNormalized = Math.min(baseNormalized, liveNormalizedValue);
+        const spanNormalized = Math.abs(liveNormalizedValue - baseNormalized);
+        liveExcursionElement.style.transform =
+            `translate3d(${(startNormalized * 100).toFixed(2)}%, 0, 0) scaleX(${spanNormalized.toFixed(4)})`;
+    };
+
+    const setLiveNormalized = (normalized0to1: number | null): void => {
+        if (normalized0to1 === null || !Number.isFinite(normalized0to1)) {
+            if (liveNormalizedValue === null) return;
+            liveNormalizedValue = null;
+            lastLiveQuantized = -2;
+            scheduleFrameWrite(flushLiveLine);
+            return;
+        }
+        const clamped = clampNumber(normalized0to1, 0.0, 1.0);
+        const quantized = Math.round(clamped * 400);
+        if (quantized === lastLiveQuantized) return;
+        lastLiveQuantized = quantized;
+        liveNormalizedValue = clamped;
+        scheduleFrameWrite(flushLiveLine);
+    };
+
     const scheduleReadoutUpdate = createNumberFrameThrottle((value: number): void => {
         rangeHandle.setValue(value);
+        if (liveNormalizedValue !== null) scheduleFrameWrite(flushLiveLine);
         if (document.activeElement !== numberInput) {
             const formatted = formatReadout(value);
             if (formatted !== lastFormattedReadout) {
@@ -208,7 +271,7 @@ export function createSlider(options: SliderOptions): SliderHandle {
     containerElement.addEventListener('dblclick', handleDoubleClick);
     containerElement.addEventListener('wheel', handleWheel, { passive: false });
 
-    containerElement.append(headerRow, rangeHandle.element);
+    containerElement.append(headerRow, trackStageElement);
     if (options.footerNode) containerElement.appendChild(options.footerNode);
 
     return {
@@ -242,11 +305,20 @@ export function createSlider(options: SliderOptions): SliderHandle {
             scheduleReadoutUpdate(currentValue);
         },
         reset,
+        setLiveNormalized,
+        setLiveValue: (value: number | null): void => {
+            if (value === null || !Number.isFinite(value)) {
+                setLiveNormalized(null);
+                return;
+            }
+            setLiveNormalized(valueToTaperedNormalized(value, currentMinimum, currentMaximum, currentTaper));
+        },
         setDisabled: (disabled: boolean): void => {
             rangeHandle.setDisabled(disabled);
             numberInput.disabled = disabled;
         },
         dispose: (): void => {
+            cancelFrameWrite(flushLiveLine);
             containerElement.removeEventListener('dblclick', handleDoubleClick);
             containerElement.removeEventListener('wheel', handleWheel);
             rangeHandle.dispose();

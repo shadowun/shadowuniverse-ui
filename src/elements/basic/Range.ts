@@ -1,5 +1,6 @@
 // src/elements/basic/Range.ts
-import type { BoundedValueControl, ColorValue, ControlTaper, ValueControl } from '../../contracts.ts';
+import type { BoundedValueControl, ColorValue, ControlTaper, LiveValueDisplay, ValueControl } from '../../contracts.ts';
+import { cancelFrameWrite, scheduleFrameWrite } from '../../interactions/FrameScheduler.ts';
 import { attachPointerDrag } from '../../interactions/PointerDrag.ts';
 import { clampNumber } from '../../math/FastMath.ts';
 import { quantizeToStep } from '../../math/StepMath.ts';
@@ -224,9 +225,12 @@ export interface DualRangeOptions {
     className?: string;
 }
 
+export interface DualRangeHandle
+    extends ValueControl<DualRangeValue, HTMLDivElement>, LiveValueDisplay { }
+
 export function createDualRange(
     options: DualRangeOptions = {}
-): ValueControl<DualRangeValue, HTMLDivElement> {
+): DualRangeHandle {
     const color = options.color ?? 'info';
     const minimumSpan = clampNumber(options.minimumSpan ?? 0.02, 0.005, 0.5);
 
@@ -251,8 +255,44 @@ export function createDualRange(
     const endHandleElement = document.createElement('div');
     endHandleElement.className = 'ui-dual-range-handle ui-dual-range-handle--end';
 
+    const liveOverlayElement = document.createElement('div');
+    liveOverlayElement.className = 'ui-live-overlay ui-live-overlay--flush';
+    liveOverlayElement.setAttribute('aria-hidden', 'true');
+
+    const liveMarkerElement = document.createElement('div');
+    liveMarkerElement.className = 'ui-live-marker';
+    liveOverlayElement.appendChild(liveMarkerElement);
+
     fillElement.append(startHandleElement, endHandleElement);
-    trackElement.appendChild(fillElement);
+    trackElement.append(fillElement, liveOverlayElement);
+
+    let liveNormalizedValue: number | null = null;
+    let lastLiveQuantized = -2;
+
+    const flushLiveMarker = (): void => {
+        if (liveNormalizedValue === null) {
+            liveOverlayElement.classList.remove('is-active');
+            return;
+        }
+        liveOverlayElement.classList.add('is-active');
+        liveMarkerElement.style.transform = `translate3d(${(liveNormalizedValue * 100).toFixed(2)}%, 0, 0)`;
+    };
+
+    const setLiveNormalized = (normalized0to1: number | null): void => {
+        if (normalized0to1 === null || !Number.isFinite(normalized0to1)) {
+            if (liveNormalizedValue === null) return;
+            liveNormalizedValue = null;
+            lastLiveQuantized = -2;
+            scheduleFrameWrite(flushLiveMarker);
+            return;
+        }
+        const clamped = clampNumber(normalized0to1, 0.0, 1.0);
+        const quantized = Math.round(clamped * 400);
+        if (quantized === lastLiveQuantized) return;
+        lastLiveQuantized = quantized;
+        liveNormalizedValue = clamped;
+        scheduleFrameWrite(flushLiveMarker);
+    };
 
     const renderVisualWindow = (): void => {
         fillElement.style.left = `${(currentStart * 100).toFixed(2)}%`;
@@ -360,11 +400,13 @@ export function createDualRange(
         setValue: (value: DualRangeValue): void => {
             commitWindow(value.start, value.end, false);
         },
+        setLiveNormalized,
         setDisabled: (disabled: boolean): void => {
             isDisabled = disabled;
             trackElement.classList.toggle('is-disabled', disabled);
         },
         dispose: (): void => {
+            cancelFrameWrite(flushLiveMarker);
             detachStartHandle();
             detachEndHandle();
             detachWindowPan();
