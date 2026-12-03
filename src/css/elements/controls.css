@@ -165,11 +165,6 @@
     mask-image: radial-gradient(circle, transparent 63.5%, #000 64.5%, #000 76.5%, transparent 77.5%);
 }
 
-.ui-knob--hue .ui-knob-track,
-.ui-knob--hue .ui-knob-value-arc {
-    stroke: transparent;
-}
-
 .ui-knob-color-well {
     fill: var(--ui-surface-recess);
     stroke: var(--ui-border-strong);
@@ -203,17 +198,21 @@
     stroke-linecap: round;
 }
 
-.ui-knob-live-arc {
+.ui-knob-value-arc {
     fill: none;
-    stroke: var(--ui-live-color, color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 65%, var(--ui-text-emphasis)));
-    stroke-width: 2.2;
+    stroke: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 84%, var(--ui-surface-recess));
+    stroke-width: 4;
     stroke-linecap: round;
-    opacity: 0;
 }
 
-.ui-knob-dial:hover .ui-knob-value-arc,
-.ui-knob.is-dragging .ui-knob-value-arc {
+.ui-knob:not(.ui-knob--hue) .ui-knob-dial:hover .ui-knob-value-arc,
+.ui-knob.is-dragging:not(.ui-knob--hue) .ui-knob-value-arc {
     stroke: var(--ui-color, var(--ui-color-accent));
+}
+
+.ui-knob.ui-knob--hue .ui-knob-track,
+.ui-knob.ui-knob--hue .ui-knob-value-arc {
+    stroke: transparent;
 }
 
 .ui-knob-zero-tick {
@@ -262,7 +261,7 @@
 
 .ui-knob-live-arc {
     fill: none;
-    stroke: color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 65%, var(--ui-text-emphasis));
+    stroke: var(--ui-live-color, color-mix(in srgb, var(--ui-color, var(--ui-color-accent)) 65%, var(--ui-text-emphasis)));
     stroke-width: 2.2;
     stroke-linecap: round;
     opacity: 0;
