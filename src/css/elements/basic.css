@@ -693,9 +693,34 @@
     bottom: 1px;
     width: 2px;
     transform: translateX(-50%);
-    background: var(--ui-text-emphasis);
+    background: var(--ui-live-color, var(--ui-text-emphasis));
     border-radius: 1px;
-    box-shadow: 0 0 0 1px var(--ui-surface-base), 0 0 6px var(--ui-color, var(--ui-color-accent));
+    box-shadow: 0 0 0 1px var(--ui-surface-base), 0 0 6px var(--ui-live-color, var(--ui-color, var(--ui-color-accent)));
+}
+
+.ui-live-color-swatch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ui-radius-xs);
+    border: 1px solid var(--ui-border-strong);
+    overflow: hidden;
+    background-color: var(--ui-surface-recess);
+    background-image:
+        linear-gradient(45deg, var(--ui-surface-hover) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--ui-surface-hover) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--ui-surface-hover) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--ui-surface-hover) 75%);
+    background-size: 6px 6px;
+    background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.ui-live-color-swatch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ui-live-color, transparent);
 }
 
 .ui-live-overlay.is-active .ui-live-excursion {

@@ -108,3 +108,7 @@ export interface BoundedValueControl<TElement extends Element = HTMLElement>
 export interface LiveValueDisplay {
     setLiveNormalized(normalized0to1: number | null): void;
 }
+
+export interface LiveColorDisplay {
+    setLiveColor(cssColor: string | null): void;
+}

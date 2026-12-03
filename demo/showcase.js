@@ -458,6 +458,11 @@ let isLiveAnimationEnabled = true;
 let drawerMinBound = 120;
 let drawerMaxBound = 880;
 
+const formatHueColor = (hue0to1) => {
+    const wrapped = ((hue0to1 % 1) + 1) % 1;
+    return `hsl(${Math.round(wrapped * 360)} 95% 55%)`;
+};
+
 const liveAnimSwitch = createSwitch({
     label: 'Animate Live Modulation Rings & Lines',
     checked: true,
@@ -465,6 +470,10 @@ const liveAnimSwitch = createSwitch({
     onChange: (enabled) => {
         isLiveAnimationEnabled = enabled;
         if (!enabled) {
+            hueKnob.setLiveValue(null);
+            hueKnob.setLiveColor(formatHueColor(hueKnob.getValue()));
+            hueSlider.setLiveValue(null);
+            hueSlider.setLiveColor(formatHueColor(hueSlider.getValue()));
             cutoffKnob.setLiveValue(null);
             panKnob.setLiveValue(null);
             driveKnob.setLiveValue(null);
@@ -475,6 +484,20 @@ const liveAnimSwitch = createSwitch({
         }
     }
 });
+
+const hueKnob = createKnob({
+    label: 'Hue',
+    minimum: 0,
+    maximum: 1,
+    step: 0.01,
+    value: 0.55,
+    defaultValue: 0.55,
+    appearance: 'hue',
+    onChange: (value) => {
+        if (!isLiveAnimationEnabled) hueKnob.setLiveColor(formatHueColor(value));
+    }
+});
+hueKnob.setLiveColor(formatHueColor(hueKnob.getValue()));
 
 const cutoffKnob = createKnob({
     label: 'Cutoff',
@@ -520,9 +543,23 @@ const mixKnob = createKnob({
     color: 'green'
 });
 
+const hueSlider = createSlider({
+    label: 'Chroma Key Hue',
+    minimum: 0,
+    maximum: 1,
+    step: 0.01,
+    value: 0.33,
+    defaultValue: 0.33,
+    appearance: 'hue',
+    onChange: (value) => {
+        if (!isLiveAnimationEnabled) hueSlider.setLiveColor(formatHueColor(value));
+    }
+});
+hueSlider.setLiveColor(formatHueColor(hueSlider.getValue()));
+
 const knobBank = document.createElement('div');
 knobBank.className = 'ui-knob-grid';
-knobBank.append(cutoffKnob.element, panKnob.element, driveKnob.element, mixKnob.element);
+knobBank.append(hueKnob.element, cutoffKnob.element, panKnob.element, driveKnob.element, mixKnob.element);
 
 telemetryPanel.contentElement.append(
     timecodeDisplay.element,
@@ -532,6 +569,7 @@ telemetryPanel.contentElement.append(
     createDivider(),
     liveAnimSwitch.element,
     knobBank,
+    hueSlider.element,
     createDivider(),
     modulatedSlider.element
 );
@@ -835,6 +873,15 @@ const tick = () => {
         panKnob.setLiveValue(panKnob.getValue() + lfoFast * 55);
         driveKnob.setLiveValue(driveKnob.getValue() + audioPulse * 48);
         mixKnob.setLiveValue(mixKnob.getValue() + (lfoSine - 0.5) * 0.7);
+
+        // Live Hue Knob & Slider (spectrum + live color core / swatch)
+        const liveKnobHue = (hueKnob.getValue() + frame * 0.0025) % 1;
+        hueKnob.setLiveValue(liveKnobHue);
+        hueKnob.setLiveColor(formatHueColor(liveKnobHue));
+
+        const liveSliderHue = (((hueSlider.getValue() + lfoFast * 0.28) % 1) + 1) % 1;
+        hueSlider.setLiveValue(liveSliderHue);
+        hueSlider.setLiveColor(formatHueColor(liveSliderHue));
 
         // Sliders: vertical live marker + excursion bar
         logCutoffSlider.setLiveValue(logCutoffSlider.getValue() * Math.pow(3.0, lfoFast));

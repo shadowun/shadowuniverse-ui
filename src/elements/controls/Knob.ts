@@ -4,6 +4,7 @@ import type {
     ColorValue,
     ControlSize,
     ControlTaper,
+    LiveColorDisplay,
     LiveValueDisplay
 } from '../../contracts.ts';
 import { cancelFrameWrite, scheduleFrameWrite } from '../../interactions/FrameScheduler.ts';
@@ -46,6 +47,7 @@ export interface KnobOptions {
     dragDistancePx?: number;
     disabled?: boolean;
     color?: ColorValue;
+    appearance?: 'default' | 'hue';
     title?: string;
     headerNode?: HTMLElement;
     footerNode?: HTMLElement;
@@ -55,7 +57,8 @@ export interface KnobOptions {
     onReset?: () => void;
 }
 
-export interface KnobHandle extends BoundedValueControl<HTMLDivElement>, LiveValueDisplay {
+export interface KnobHandle
+    extends BoundedValueControl<HTMLDivElement>, LiveValueDisplay, LiveColorDisplay {
     readonly dialElement: HTMLDivElement;
     readonly numberInput: HTMLInputElement | null;
     setTaper(taper?: ControlTaper): void;
@@ -84,6 +87,7 @@ function applyArcSegment(
 
 export function createKnob(options: KnobOptions): KnobHandle {
     const size = options.size ?? 'md';
+    const appearance = options.appearance ?? 'default';
     const liveArcOrigin = options.liveArcOrigin ?? 'origin';
     const dragDistancePx = Math.max(40, options.dragDistancePx ?? DEFAULT_DRAG_RANGE_PX);
     const defaultResetValue = options.defaultValue ?? options.value;
@@ -95,12 +99,14 @@ export function createKnob(options: KnobOptions): KnobHandle {
     let isDisabled = Boolean(options.disabled);
 
     let liveNormalizedValue: number | null = null;
+    let liveColorCss: string | null = null;
     let lastLiveQuantized = -2;
     let lastBaseQuantized = -2;
     let lastAriaValue = '';
 
     const containerElement = document.createElement('div');
     const classes = ['ui-knob', `ui-knob--${size}`];
+    if (appearance === 'hue') classes.push('ui-knob--hue');
     if (isDisabled) classes.push('is-disabled');
     if (options.className) classes.push(options.className);
     containerElement.className = classes.join(' ');
@@ -116,6 +122,13 @@ export function createKnob(options: KnobOptions): KnobHandle {
     dialElement.tabIndex = isDisabled ? -1 : 0;
     dialElement.setAttribute('role', 'slider');
     dialElement.setAttribute('aria-label', options.label);
+
+    if (appearance === 'hue') {
+        const spectrumElement = document.createElement('div');
+        spectrumElement.className = 'ui-knob-spectrum';
+        spectrumElement.setAttribute('aria-hidden', 'true');
+        dialElement.appendChild(spectrumElement);
+    }
 
     const outerTrackPath = createSvgNode({
         tag: 'path',
@@ -177,6 +190,18 @@ export function createKnob(options: KnobOptions): KnobHandle {
         attributes: { cx: 32, cy: 32, r: 16.5 }
     });
 
+    const colorWellCircle = createSvgNode({
+        tag: 'circle',
+        className: 'ui-knob-color-well',
+        attributes: { cx: 32, cy: 32, r: 6.2 }
+    });
+
+    const colorCoreCircle = createSvgNode({
+        tag: 'circle',
+        className: 'ui-knob-color-core',
+        attributes: { cx: 32, cy: 32, r: 5.2 }
+    });
+
     const pointerGroup = createSvgNode({
         tag: 'g',
         className: 'ui-knob-pointer',
@@ -184,7 +209,7 @@ export function createKnob(options: KnobOptions): KnobHandle {
             createSvgNode({
                 tag: 'line',
                 className: 'ui-knob-notch',
-                attributes: { x1: 32, y1: 18.5, x2: 32, y2: 25.5 }
+                attributes: { x1: 32, y1: 17.5, x2: 32, y2: 24.0 }
             })
         ]
     });
@@ -201,6 +226,8 @@ export function createKnob(options: KnobOptions): KnobHandle {
             zeroTickGroup,
             innerValueArcPath,
             capCircle,
+            colorWellCircle,
+            colorCoreCircle,
             pointerGroup,
             livePipGroup
         ]
@@ -272,6 +299,16 @@ export function createKnob(options: KnobOptions): KnobHandle {
         applyArcSegment(outerLiveArcPath, arcStart, liveNormalizedValue);
         const liveAngle = START_ANGLE_DEG + liveNormalizedValue * SWEEP_ANGLE_DEG;
         livePipGroup.style.transform = `rotate(${liveAngle.toFixed(1)}deg)`;
+    };
+
+    const flushLiveColor = (): void => {
+        if (liveColorCss === null) {
+            containerElement.classList.remove('has-live-color');
+            containerElement.style.removeProperty('--ui-live-color');
+            return;
+        }
+        containerElement.classList.add('has-live-color');
+        containerElement.style.setProperty('--ui-live-color', liveColorCss);
     };
 
     const flushBaseVisual = (): void => {
@@ -442,6 +479,13 @@ export function createKnob(options: KnobOptions): KnobHandle {
         scheduleFrameWrite(flushLiveVisual);
     };
 
+    const setLiveColor = (cssColor: string | null): void => {
+        const normalized = cssColor && cssColor.trim().length > 0 ? cssColor.trim() : null;
+        if (normalized === liveColorCss) return;
+        liveColorCss = normalized;
+        scheduleFrameWrite(flushLiveColor);
+    };
+
     containerElement.addEventListener('dblclick', handleDoubleClick);
     containerElement.addEventListener('wheel', handleWheel, { passive: false });
     dialElement.addEventListener('keydown', handleKeyDown);
@@ -494,6 +538,7 @@ export function createKnob(options: KnobOptions): KnobHandle {
             }
             setLiveNormalized(valueToTaperedNormalized(value, currentMinimum, currentMaximum, currentTaper));
         },
+        setLiveColor,
         reset,
         setDisabled: (disabled: boolean): void => {
             isDisabled = disabled;
@@ -505,6 +550,7 @@ export function createKnob(options: KnobOptions): KnobHandle {
             detachDrag();
             cancelFrameWrite(flushBaseVisual);
             cancelFrameWrite(flushLiveVisual);
+            cancelFrameWrite(flushLiveColor);
             containerElement.removeEventListener('dblclick', handleDoubleClick);
             containerElement.removeEventListener('wheel', handleWheel);
             dialElement.removeEventListener('keydown', handleKeyDown);

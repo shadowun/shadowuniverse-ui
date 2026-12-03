@@ -3,6 +3,7 @@ import type {
     BoundedValueControl,
     ColorValue,
     ControlTaper,
+    LiveColorDisplay,
     LiveValueDisplay
 } from '../../contracts.ts';
 import { cancelFrameWrite, scheduleFrameWrite } from '../../interactions/FrameScheduler.ts';
@@ -33,6 +34,7 @@ export interface SliderOptions {
     taper?: ControlTaper;
     disabled?: boolean;
     color?: ColorValue;
+    appearance?: 'default' | 'hue';
     headerPrefixNode?: HTMLElement;
     headerSuffixNode?: HTMLElement;
     footerNode?: HTMLElement;
@@ -41,7 +43,8 @@ export interface SliderOptions {
     onReset?: () => void;
 }
 
-export interface SliderHandle extends BoundedValueControl<HTMLDivElement>, LiveValueDisplay {
+export interface SliderHandle
+    extends BoundedValueControl<HTMLDivElement>, LiveValueDisplay, LiveColorDisplay {
     readonly rangeInput: HTMLInputElement;
     readonly numberInput: HTMLInputElement;
     setTaper(taper?: ControlTaper): void;
@@ -51,7 +54,10 @@ export interface SliderHandle extends BoundedValueControl<HTMLDivElement>, LiveV
 
 export function createSlider(options: SliderOptions): SliderHandle {
     const containerElement = document.createElement('div');
-    containerElement.className = options.className ? `ui-field ${options.className}` : 'ui-field';
+    const containerClasses = ['ui-field'];
+    if (options.appearance === 'hue') containerClasses.push('ui-slider--hue');
+    if (options.className) containerClasses.push(options.className);
+    containerElement.className = containerClasses.join(' ');
     if (options.color) setElementColor(containerElement, options.color);
 
     const headerRow = document.createElement('div');
@@ -60,10 +66,14 @@ export function createSlider(options: SliderOptions): SliderHandle {
     const labelGroup = document.createElement('div');
     labelGroup.className = 'ui-slider-label-group';
 
+    const liveColorSwatch = document.createElement('span');
+    liveColorSwatch.className = 'ui-live-color-swatch ui-hidden';
+    liveColorSwatch.setAttribute('aria-hidden', 'true');
+
     const labelElement = document.createElement('span');
     labelElement.className = 'ui-field-label ui-slider-reset-label';
     labelElement.textContent = options.label.toUpperCase();
-    labelGroup.appendChild(labelElement);
+    labelGroup.append(liveColorSwatch, labelElement);
 
     if (options.headerPrefixNode) labelGroup.appendChild(options.headerPrefixNode);
 
@@ -136,6 +146,7 @@ export function createSlider(options: SliderOptions): SliderHandle {
     trackStageElement.append(rangeHandle.element, liveOverlayElement);
 
     let liveNormalizedValue: number | null = null;
+    let liveColorCss: string | null = null;
     let lastLiveQuantized = -2;
 
     const flushLiveLine = (): void => {
@@ -158,6 +169,16 @@ export function createSlider(options: SliderOptions): SliderHandle {
             `translate3d(${(startNormalized * 100).toFixed(2)}%, 0, 0) scaleX(${spanNormalized.toFixed(4)})`;
     };
 
+    const flushLiveColor = (): void => {
+        if (liveColorCss === null) {
+            liveColorSwatch.classList.add('ui-hidden');
+            containerElement.style.removeProperty('--ui-live-color');
+            return;
+        }
+        liveColorSwatch.classList.remove('ui-hidden');
+        containerElement.style.setProperty('--ui-live-color', liveColorCss);
+    };
+
     const setLiveNormalized = (normalized0to1: number | null): void => {
         if (normalized0to1 === null || !Number.isFinite(normalized0to1)) {
             if (liveNormalizedValue === null) return;
@@ -172,6 +193,13 @@ export function createSlider(options: SliderOptions): SliderHandle {
         lastLiveQuantized = quantized;
         liveNormalizedValue = clamped;
         scheduleFrameWrite(flushLiveLine);
+    };
+
+    const setLiveColor = (cssColor: string | null): void => {
+        const normalized = cssColor && cssColor.trim().length > 0 ? cssColor.trim() : null;
+        if (normalized === liveColorCss) return;
+        liveColorCss = normalized;
+        scheduleFrameWrite(flushLiveColor);
     };
 
     const scheduleReadoutUpdate = createNumberFrameThrottle((value: number): void => {
@@ -313,12 +341,14 @@ export function createSlider(options: SliderOptions): SliderHandle {
             }
             setLiveNormalized(valueToTaperedNormalized(value, currentMinimum, currentMaximum, currentTaper));
         },
+        setLiveColor,
         setDisabled: (disabled: boolean): void => {
             rangeHandle.setDisabled(disabled);
             numberInput.disabled = disabled;
         },
         dispose: (): void => {
             cancelFrameWrite(flushLiveLine);
+            cancelFrameWrite(flushLiveColor);
             containerElement.removeEventListener('dblclick', handleDoubleClick);
             containerElement.removeEventListener('wheel', handleWheel);
             rangeHandle.dispose();
